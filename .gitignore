@@ -1,0 +1,23 @@
+# NuGet packages
+LocalPackages/
+*.nupkg
+
+# CEF binaries (downloaded during build)
+cef.redist.linux/cef.redist.linux/tmp-*/
+cef.redist.linux/cef.redist.linux/package-*/
+cef.redist.osx/cef.redist.osx/tmp-*/
+cef.redist.osx/cef.redist.osx/package-*/
+
+# NuGet executable
+nuget.exe
+
+# Build outputs
+CefGlue/**/bin/
+CefGlue/**/obj/
+CefGlue/packages/
+CefGlue/Nuget/output/
+
+# IDE
+.vs/
+*.user
+*.suo

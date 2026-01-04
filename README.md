@@ -1,6 +1,6 @@
-# CefGlue - CEF 139.0.28 Fork
+# CefGlue - CEF 143.0.9 Fork
 
-This repository contains a fork of [CefGlue](https://github.com/OutSystems/CefGlue) updated to **CEF version 139.0.28** (Chromium 139.0.7258.139), along with the necessary CEF redistribution packages for Linux and macOS.
+This repository contains a fork of [CefGlue](https://github.com/OutSystems/CefGlue) updated to **CEF version 143.0.9** (Chromium 143.0.7499.40), along with the necessary CEF redistribution packages for Linux and macOS.
 
 ## Overview
 
@@ -8,7 +8,7 @@ CefGlue is a .NET binding for The Chromium Embedded Framework (CEF). It allows y
 
 ### Why This Fork?
 
-At the time of this fork, the official NuGet packages for the following CEF redistributables were not yet available for version 139.0.28:
+At the time of this fork, the official NuGet packages for the following CEF redistributables were not yet available for version 143.0.9:
 
 - `cef.redist.linux64`
 - `cef.redist.linuxarm64`
@@ -49,9 +49,9 @@ To work around this, the source repositories for these packages have been includ
 
 | Component | Version |
 |-----------|---------|
-| CEF | 139.0.28 |
-| Chromium | 139.0.7258.139 |
-| CefGlue | 139.7258.139 |
+| CEF | 143.0.9 |
+| Chromium | 143.0.7499.40 |
+| CefGlue | 143.7499.40 |
 | Target Framework | .NET 8.0 |
 | Avalonia | 11.0.9 |
 
@@ -110,11 +110,11 @@ cd cef.redist.linux/cef.redist.linux
 
 # For x64
 ./make_cefredist.sh linux64
-nuget.exe pack cef.redist.linux.nuspec -P version=139.0.28 -P id=linux64
+nuget.exe pack cef.redist.linux.nuspec -P version=143.0.9 -P id=linux64
 
 # For ARM64
 ./make_cefredist.sh linuxarm64
-nuget.exe pack cef.redist.linux.nuspec -P version=139.0.28 -P id=linuxarm64
+nuget.exe pack cef.redist.linux.nuspec -P version=143.0.9 -P id=linuxarm64
 ```
 
 ### macOS
@@ -124,11 +124,11 @@ cd cef.redist.osx/cef.redist.osx
 
 # For x64
 ./make_cefredist.sh osx64
-nuget.exe pack cef.redist.osx.nuspec -P version=139.0.28 -P id=osx64
+nuget.exe pack cef.redist.osx.nuspec -P version=143.0.9 -P id=osx64
 
 # For ARM64
 ./make_cefredist.sh osx.arm64
-nuget.exe pack cef.redist.osx.nuspec -P version=139.0.28 -P id=osx.arm64
+nuget.exe pack cef.redist.osx.nuspec -P version=143.0.9 -P id=osx.arm64
 ```
 
 ## Linux ARM64 Notes
@@ -147,6 +147,27 @@ There are known issues with dynamic loading of CEF on ARM64 Linux due to TLS (Th
    ```
 
 See [CefGlue/LINUX.md](CefGlue/LINUX.md) for more details.
+
+## Building Local Packages (Windows with WSL)
+
+A PowerShell script is provided to build the CEF redistribution packages locally using WSL:
+
+```powershell
+# Run the build script
+.\build-local-packages.ps1
+```
+
+The script will:
+1. Download CEF binaries from Spotify's CDN (~375MB per architecture)
+2. Strip debug symbols from the binaries
+3. Create NuGet packages in the `LocalPackages` folder
+
+The solution is configured to use `LocalPackages` as a NuGet source for `cef.redist.*` packages.
+
+**Requirements:**
+- WSL with Ubuntu or similar Linux distribution
+- `curl`, `tar`, and `strip` (binutils) installed in WSL
+- `nuget.exe` (included in repo or in PATH)
 
 ## Related Repositories
 
