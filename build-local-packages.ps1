@@ -6,6 +6,12 @@ $ScriptRoot = $PSScriptRoot
 $LocalPackagesDir = Join-Path $ScriptRoot "LocalPackages"
 $CefVersion = "143.0.9"
 
+# Detect OS - PowerShell Core has $IsWindows, $IsMacOS, $IsLinux
+# For Windows PowerShell 5.1, these don't exist, so we default to Windows
+$IsRunningOnWindows = if ($null -ne $IsWindows) { $IsWindows } else { $true }
+$IsRunningOnMacOS = if ($null -ne $IsMacOS) { $IsMacOS } else { $false }
+$IsRunningOnLinux = if ($null -ne $IsLinux) { $IsLinux } else { $false }
+
 # Ensure LocalPackages directory exists
 if (-not (Test-Path $LocalPackagesDir)) {
 	New-Item -ItemType Directory -Path $LocalPackagesDir | Out-Null
@@ -14,9 +20,10 @@ if (-not (Test-Path $LocalPackagesDir)) {
 Write-Host "======================================" -ForegroundColor Cyan
 Write-Host "Building CEF Redistribution Packages" -ForegroundColor Cyan
 Write-Host "CEF Version: $CefVersion" -ForegroundColor Cyan
+Write-Host "Platform: $(if ($IsRunningOnWindows) {'Windows'} elseif ($IsRunningOnMacOS) {'macOS'} else {'Linux'})" -ForegroundColor Cyan
 Write-Host "======================================" -ForegroundColor Cyan
 
-# Convert Windows path to WSL path
+# Convert Windows path to WSL path (only needed on Windows)
 function Get-WslPath {
 	param([string]$WindowsPath)
 	$WindowsPath = $WindowsPath -replace '\\', '/'
@@ -25,8 +32,6 @@ function Get-WslPath {
 	}
 	return $WindowsPath
 }
-
-$WslScriptRoot = Get-WslPath $ScriptRoot
 
 # Function to build a package
 function Build-CefPackage {
@@ -37,15 +42,25 @@ function Build-CefPackage {
 	)
     
 	$PackageDir = Join-Path $ScriptRoot "cef.redist.$Platform" "cef.redist.$Platform"
-	$WslPackageDir = Get-WslPath $PackageDir
     
 	Write-Host "`n----------------------------------------" -ForegroundColor Yellow
 	Write-Host "Building cef.redist.$PackageId" -ForegroundColor Yellow
 	Write-Host "----------------------------------------" -ForegroundColor Yellow
     
-	# Fix line endings and run the make script in WSL
+	# Run the make script - use WSL on Windows, native bash on macOS/Linux
 	Write-Host "Running make_cefredist.sh $Arch..." -ForegroundColor Gray
-	wsl bash -c "cd '$WslPackageDir' && sed -i 's/\r$//' make_cefredist.sh && chmod +x make_cefredist.sh && ./make_cefredist.sh $Arch"
+	
+	if ($IsRunningOnWindows) {
+		# On Windows, use WSL
+		$WslPackageDir = Get-WslPath $PackageDir
+		wsl bash -c "cd '$WslPackageDir' && sed -i 's/\r$//' make_cefredist.sh && chmod +x make_cefredist.sh && ./make_cefredist.sh $Arch"
+	} else {
+		# On macOS/Linux, run bash directly
+		Push-Location $PackageDir
+		chmod +x make_cefredist.sh
+		bash ./make_cefredist.sh $Arch
+		Pop-Location
+	}
     
 	if ($LASTEXITCODE -ne 0) {
 		Write-Host "Warning: make_cefredist.sh returned non-zero exit code for $Arch" -ForegroundColor Yellow
@@ -68,8 +83,15 @@ function Build-CefPackage {
  else {
 		# Try using dotnet nuget or WSL with nuget
 		Write-Host "nuget.exe not found in PATH. Trying WSL..." -ForegroundColor Yellow
-		$WslLocalPackages = Get-WslPath $LocalPackagesDir
-		wsl bash -c "cd '$WslPackageDir' && nuget pack cef.redist.$Platform.nuspec -Properties 'version=$CefVersion;id=$PackageId' -OutputDirectory '$WslLocalPackages'" 2>$null
+		
+		if ($IsRunningOnWindows) {
+			$WslLocalPackages = Get-WslPath $LocalPackagesDir
+			wsl bash -c "cd '$WslPackageDir' && nuget pack cef.redist.$Platform.nuspec -Properties 'version=$CefVersion;id=$PackageId' -OutputDirectory '$WslLocalPackages'" 2>$null
+		} else {
+			Push-Location $PackageDir
+			nuget pack "cef.redist.$Platform.nuspec" -Properties "version=$CefVersion;id=$PackageId" -OutputDirectory $LocalPackagesDir 2>$null
+			Pop-Location
+		}
         
 		if ($LASTEXITCODE -ne 0) {
 			Write-Host "Could not create NuGet package. Please install nuget.exe or run manually." -ForegroundColor Red
