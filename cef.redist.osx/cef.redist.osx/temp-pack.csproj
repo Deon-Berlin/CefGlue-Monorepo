@@ -1,0 +1,10 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>netstandard2.0</TargetFramework>
+    <NuspecFile>cef.redist.osx.nuspec</NuspecFile>
+    <NuspecProperties>id=osx.arm64;version=143.0.9</NuspecProperties>
+    <PackageOutputPath>../../LocalPackages</PackageOutputPath>
+    <IncludeBuildOutput>false</IncludeBuildOutput>
+    <GeneratePackageOnBuild>false</GeneratePackageOnBuild>
+  </PropertyGroup>
+</Project>
