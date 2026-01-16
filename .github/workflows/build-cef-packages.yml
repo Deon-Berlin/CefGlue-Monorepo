@@ -1,387 +1,401 @@
 name: Build CEF Redistribution Packages
 
 on:
-  push:
-    branches: [main, cef143]
-    paths:
-      - 'cef.redist.linux/**'
-      - 'cef.redist.osx/**'
-      - '.github/workflows/build-cef-packages.yml'
-  pull_request:
-    branches: [main, cef143]
-    paths:
-      - 'cef.redist.linux/**'
-      - 'cef.redist.osx/**'
-      - '.github/workflows/build-cef-packages.yml'
-  workflow_dispatch:
-    inputs:
-      packages:
-        description: 'Packages to build'
-        required: true
-        default: 'all'
-        type: choice
-        options:
-          - all
-          - linux-only
-          - macos-only
+    push:
+        branches: [main, cef143]
+        paths:
+            - "cef.redist.linux/**"
+            - "cef.redist.osx/**"
+            - ".github/workflows/build-cef-packages.yml"
+    pull_request:
+        branches: [main, cef143]
+        paths:
+            - "cef.redist.linux/**"
+            - "cef.redist.osx/**"
+            - ".github/workflows/build-cef-packages.yml"
+    workflow_dispatch:
+        inputs:
+            packages:
+                description: "Packages to build"
+                required: true
+                default: "all"
+                type: choice
+                options:
+                    - all
+                    - linux-only
+                    - macos-only
 
 env:
-  CEF_VERSION: '143.0.9'
-  CEF_BUILD_VERSION: '143.0.9+ge88e818+chromium-143.0.7499.40'
+    CEF_VERSION: "143.0.9"
+    CEF_BUILD_VERSION: "143.0.9+ge88e818+chromium-143.0.7499.40"
 
 jobs:
-  build-linux-x64:
-    name: Build Linux x64 Package
-    runs-on: ubuntu-latest
-    if: ${{ github.event.inputs.packages != 'macos-only' }}
-    
-    steps:
-      - name: Checkout repository
-        uses: actions/checkout@v4
+    build-linux-x64:
+        name: Build Linux x64 Package
+        runs-on: ubuntu-latest
+        if: ${{ github.event.inputs.packages != 'macos-only' }}
 
-      - name: Install dependencies
-        run: |
-          sudo apt-get update
-          sudo apt-get install -y curl bzip2 binutils
+        steps:
+            - name: Checkout repository
+              uses: actions/checkout@v4
 
-      - name: Download and extract CEF binaries
-        working-directory: cef.redist.linux/cef.redist.linux
-        run: |
-          mkdir -p tmp-linux64
-          cd tmp-linux64
-          
-          echo "Downloading CEF binaries for Linux x64..."
-          curl -L -o cef.tar.bz2 "https://cef-builds.spotifycdn.com/cef_binary_${CEF_BUILD_VERSION}_linux64_minimal.tar.bz2"
-          
-          echo "Extracting CEF binaries..."
-          mkdir -p cef_binaries
-          tar -jxf cef.tar.bz2 -C ./cef_binaries
-          
-          # Create package directory structure matching nuspec expectations
-          echo "Creating package directory..."
-          rm -rf ../package-linux64
-          mkdir -p ../package-linux64/CEF
-          
-          echo "Copying Release files..."
-          RELEASE_DIR=$(find cef_binaries -type d -name "Release" | head -1)
-          cp -av "$RELEASE_DIR"/. ../package-linux64/CEF/
-          
-          echo "Copying Resources..."
-          RESOURCES_DIR=$(find cef_binaries -type d -name "Resources" | head -1)
-          cp -Rv "$RESOURCES_DIR"/. ../package-linux64/CEF/
+            - name: Install dependencies
+              run: |
+                  sudo apt-get update
+                  sudo apt-get install -y curl bzip2 binutils mono-complete
 
-      - name: Strip debug symbols
-        working-directory: cef.redist.linux/cef.redist.linux
-        run: |
-          echo "Stripping debug symbols..."
-          strip -v -s package-linux64/CEF/libcef.so
-          strip -v -s package-linux64/CEF/libEGL.so
-          strip -v -s package-linux64/CEF/libGLESv2.so
-          strip -v -s package-linux64/CEF/libvk_swiftshader.so
-          strip -v -s package-linux64/CEF/libvulkan.so.1
+            - name: Download and extract CEF binaries
+              working-directory: cef.redist.linux/cef.redist.linux
+              run: |
+                  mkdir -p tmp-linux64
+                  cd tmp-linux64
 
-      - name: Verify CEF files
-        working-directory: cef.redist.linux/cef.redist.linux
-        run: |
-          echo "=== Verifying CEF package contents ==="
-          echo "CEF directory structure:"
-          find package-linux64 -type f | head -50
-          echo ""
-          echo "Key files check:"
-          ls -la package-linux64/CEF/libcef.so
-          ls -la package-linux64/CEF/icudtl.dat || echo "Warning: icudtl.dat not found"
-          ls -la package-linux64/CEF/*.pak || echo "Warning: .pak files not found"
-          echo ""
-          echo "Total size:"
-          du -sh package-linux64/
+                  echo "Downloading CEF binaries for Linux x64..."
+                  curl -L -f --retry 5 --retry-delay 10 --retry-all-errors \
+                    --connect-timeout 30 --max-time 600 \
+                    -o cef.tar.bz2 "https://cef-builds.spotifycdn.com/cef_binary_${CEF_BUILD_VERSION}_linux64_minimal.tar.bz2"
 
-      - name: Install NuGet
-        uses: nuget/setup-nuget@v2
+                  echo "Extracting CEF binaries..."
+                  mkdir -p cef_binaries
+                  tar -jxf cef.tar.bz2 -C ./cef_binaries
 
-      - name: Create NuGet package
-        working-directory: cef.redist.linux/cef.redist.linux
-        run: |
-          nuget pack cef.redist.linux.nuspec \
-            -Properties "version=${{ env.CEF_VERSION }};id=linux64" \
-            -OutputDirectory ../../artifacts
+                  # Create package directory structure matching nuspec expectations
+                  echo "Creating package directory..."
+                  rm -rf ../package-linux64
+                  mkdir -p ../package-linux64/CEF
 
-      - name: Verify NuGet package contents
-        run: |
-          echo "=== NuGet Package Contents ==="
-          unzip -l artifacts/cef.redist.linux64.${{ env.CEF_VERSION }}.nupkg | head -50
-          echo ""
-          echo "Checking for libcef.so in package..."
-          unzip -l artifacts/cef.redist.linux64.${{ env.CEF_VERSION }}.nupkg | grep libcef.so
+                  echo "Copying Release files..."
+                  RELEASE_DIR=$(find cef_binaries -type d -name "Release" | head -1)
+                  cp -av "$RELEASE_DIR"/. ../package-linux64/CEF/
 
-      - name: Upload artifact
-        uses: actions/upload-artifact@v4
-        with:
-          name: cef.redist.linux64
-          path: artifacts/*.nupkg
-          retention-days: 30
+                  echo "Copying Resources..."
+                  RESOURCES_DIR=$(find cef_binaries -type d -name "Resources" | head -1)
+                  cp -Rv "$RESOURCES_DIR"/. ../package-linux64/CEF/
 
-  build-linux-arm64:
-    name: Build Linux ARM64 Package
-    runs-on: ubuntu-latest
-    if: ${{ github.event.inputs.packages != 'macos-only' }}
-    
-    steps:
-      - name: Checkout repository
-        uses: actions/checkout@v4
+            - name: Strip debug symbols
+              working-directory: cef.redist.linux/cef.redist.linux
+              run: |
+                  echo "Stripping debug symbols..."
+                  strip -v -s package-linux64/CEF/libcef.so
+                  strip -v -s package-linux64/CEF/libEGL.so
+                  strip -v -s package-linux64/CEF/libGLESv2.so
+                  strip -v -s package-linux64/CEF/libvk_swiftshader.so
+                  strip -v -s package-linux64/CEF/libvulkan.so.1
 
-      - name: Install dependencies
-        run: |
-          sudo apt-get update
-          sudo apt-get install -y curl bzip2 binutils-aarch64-linux-gnu
+            - name: Verify CEF files
+              working-directory: cef.redist.linux/cef.redist.linux
+              run: |
+                  echo "=== Verifying CEF package contents ==="
+                  echo "CEF directory structure:"
+                  find package-linux64 -type f | head -50
+                  echo ""
+                  echo "Key files check:"
+                  ls -la package-linux64/CEF/libcef.so
+                  ls -la package-linux64/CEF/icudtl.dat || echo "Warning: icudtl.dat not found"
+                  ls -la package-linux64/CEF/*.pak || echo "Warning: .pak files not found"
+                  echo ""
+                  echo "Total size:"
+                  du -sh package-linux64/
 
-      - name: Download and extract CEF binaries
-        working-directory: cef.redist.linux/cef.redist.linux
-        run: |
-          mkdir -p tmp-linuxarm64
-          cd tmp-linuxarm64
-          
-          echo "Downloading CEF binaries for Linux ARM64..."
-          curl -L -o cef.tar.bz2 "https://cef-builds.spotifycdn.com/cef_binary_${CEF_BUILD_VERSION}_linuxarm64_minimal.tar.bz2"
-          
-          echo "Extracting CEF binaries..."
-          mkdir -p cef_binaries
-          tar -jxf cef.tar.bz2 -C ./cef_binaries
-          
-          # Create package directory structure matching nuspec expectations
-          echo "Creating package directory..."
-          rm -rf ../package-linuxarm64
-          mkdir -p ../package-linuxarm64/CEF
-          
-          echo "Copying Release files..."
-          RELEASE_DIR=$(find cef_binaries -type d -name "Release" | head -1)
-          cp -av "$RELEASE_DIR"/. ../package-linuxarm64/CEF/
-          
-          echo "Copying Resources..."
-          RESOURCES_DIR=$(find cef_binaries -type d -name "Resources" | head -1)
-          cp -Rv "$RESOURCES_DIR"/. ../package-linuxarm64/CEF/
+            - name: Install NuGet
+              uses: nuget/setup-nuget@v2
 
-      - name: Strip debug symbols
-        working-directory: cef.redist.linux/cef.redist.linux
-        run: |
-          echo "Stripping debug symbols with aarch64 strip..."
-          aarch64-linux-gnu-strip -v -s package-linuxarm64/CEF/libcef.so
-          aarch64-linux-gnu-strip -v -s package-linuxarm64/CEF/libEGL.so
-          aarch64-linux-gnu-strip -v -s package-linuxarm64/CEF/libGLESv2.so
-          aarch64-linux-gnu-strip -v -s package-linuxarm64/CEF/libvk_swiftshader.so
-          aarch64-linux-gnu-strip -v -s package-linuxarm64/CEF/libvulkan.so.1
+            - name: Create NuGet package
+              working-directory: cef.redist.linux/cef.redist.linux
+              run: |
+                  nuget pack cef.redist.linux.nuspec \
+                    -Properties "version=${{ env.CEF_VERSION }};id=linux64" \
+                    -OutputDirectory ../../artifacts
 
-      - name: Verify CEF files
-        working-directory: cef.redist.linux/cef.redist.linux
-        run: |
-          echo "=== Verifying CEF package contents ==="
-          echo "CEF directory structure:"
-          find package-linuxarm64 -type f | head -50
-          echo ""
-          echo "Key files check:"
-          ls -la package-linuxarm64/CEF/libcef.so
-          ls -la package-linuxarm64/CEF/icudtl.dat || echo "Warning: icudtl.dat not found"
-          echo ""
-          echo "Total size:"
-          du -sh package-linuxarm64/
+            - name: Verify NuGet package contents
+              run: |
+                  echo "=== NuGet Package Contents ==="
+                  unzip -l artifacts/cef.redist.linux64.${{ env.CEF_VERSION }}.nupkg | head -50
+                  echo ""
+                  echo "Checking for libcef.so in package..."
+                  unzip -l artifacts/cef.redist.linux64.${{ env.CEF_VERSION }}.nupkg | grep libcef.so
 
-      - name: Install NuGet
-        uses: nuget/setup-nuget@v2
+            - name: Upload artifact
+              uses: actions/upload-artifact@v4
+              with:
+                  name: cef.redist.linux64
+                  path: artifacts/*.nupkg
+                  retention-days: 30
 
-      - name: Create NuGet package
-        working-directory: cef.redist.linux/cef.redist.linux
-        run: |
-          nuget pack cef.redist.linux.nuspec \
-            -Properties "version=${{ env.CEF_VERSION }};id=linuxarm64" \
-            -OutputDirectory ../../artifacts
+    build-linux-arm64:
+        name: Build Linux ARM64 Package
+        runs-on: ubuntu-latest
+        if: ${{ github.event.inputs.packages != 'macos-only' }}
 
-      - name: Verify NuGet package contents
-        run: |
-          echo "=== NuGet Package Contents ==="
-          unzip -l artifacts/cef.redist.linuxarm64.${{ env.CEF_VERSION }}.nupkg | head -50
-          echo ""
-          echo "Checking for libcef.so in package..."
-          unzip -l artifacts/cef.redist.linuxarm64.${{ env.CEF_VERSION }}.nupkg | grep libcef.so
+        steps:
+            - name: Checkout repository
+              uses: actions/checkout@v4
 
-      - name: Upload artifact
-        uses: actions/upload-artifact@v4
-        with:
-          name: cef.redist.linuxarm64
-          path: artifacts/*.nupkg
-          retention-days: 30
+            - name: Install dependencies
+              run: |
+                  sudo apt-get update
+                  sudo apt-get install -y curl bzip2 binutils-aarch64-linux-gnu mono-complete
 
-  build-macos-x64:
-    name: Build macOS x64 Package
-    runs-on: macos-13  # Intel-based macOS
-    if: ${{ github.event.inputs.packages != 'linux-only' }}
-    
-    steps:
-      - name: Checkout repository
-        uses: actions/checkout@v4
+            - name: Download and extract CEF binaries
+              working-directory: cef.redist.linux/cef.redist.linux
+              run: |
+                  mkdir -p tmp-linuxarm64
+                  cd tmp-linuxarm64
 
-      - name: Download and extract CEF binaries
-        working-directory: cef.redist.osx/cef.redist.osx
-        run: |
-          mkdir -p tmp-osx64
-          cd tmp-osx64
-          
-          echo "Downloading CEF binaries for macOS x64..."
-          curl -L -o cef.tar.bz2 "https://cef-builds.spotifycdn.com/cef_binary_${CEF_BUILD_VERSION}_macosx64_minimal.tar.bz2"
-          
-          echo "Extracting CEF binaries..."
-          mkdir -p cef_binaries
-          tar -jxf cef.tar.bz2 -C ./cef_binaries
-          
-          echo "Locating CEF framework..."
-          CEFFRAMEWORK_DIR="$(find cef_binaries -type d -name 'Chromium Embedded Framework.framework' | head -1)"
-          echo "Found framework at: $CEFFRAMEWORK_DIR"
-          
-          echo "Creating package directory..."
-          mkdir -p ../package-osx64/CEF/Resources
-          
-          echo "Copying CEF binaries..."
-          cp "$CEFFRAMEWORK_DIR/Chromium Embedded Framework" ../package-osx64/CEF/libcef.dylib
-          cp "$CEFFRAMEWORK_DIR/Libraries/"* ../package-osx64/CEF/
-          cp "$CEFFRAMEWORK_DIR/Resources/"* ../package-osx64/CEF/Resources/ 2>/dev/null || true
-          cp "$CEFFRAMEWORK_DIR/Resources/en.lproj/"* ../package-osx64/CEF/Resources/ 2>/dev/null || true
+                  echo "Downloading CEF binaries for Linux ARM64..."
+                  curl -L -f --retry 5 --retry-delay 10 --retry-all-errors \
+                    --connect-timeout 30 --max-time 600 \
+                    -o cef.tar.bz2 "https://cef-builds.spotifycdn.com/cef_binary_${CEF_BUILD_VERSION}_linuxarm64_minimal.tar.bz2"
 
-      - name: Verify CEF files
-        working-directory: cef.redist.osx/cef.redist.osx
-        run: |
-          echo "=== Verifying CEF package contents ==="
-          echo "CEF directory structure:"
-          find package-osx64 -type f | head -50
-          echo ""
-          echo "Key files check:"
-          ls -la package-osx64/CEF/libcef.dylib
-          ls -la package-osx64/CEF/Resources/icudtl.dat || echo "Warning: icudtl.dat not found"
-          echo ""
-          echo "Total size:"
-          du -sh package-osx64/
+                  echo "Extracting CEF binaries..."
+                  mkdir -p cef_binaries
+                  tar -jxf cef.tar.bz2 -C ./cef_binaries
 
-      - name: Install NuGet
-        uses: nuget/setup-nuget@v2
+                  # Create package directory structure matching nuspec expectations
+                  echo "Creating package directory..."
+                  rm -rf ../package-linuxarm64
+                  mkdir -p ../package-linuxarm64/CEF
 
-      - name: Create NuGet package
-        working-directory: cef.redist.osx/cef.redist.osx
-        run: |
-          nuget pack cef.redist.osx.nuspec \
-            -Properties "version=${{ env.CEF_VERSION }};id=osx64" \
-            -OutputDirectory ../../artifacts
+                  echo "Copying Release files..."
+                  RELEASE_DIR=$(find cef_binaries -type d -name "Release" | head -1)
+                  cp -av "$RELEASE_DIR"/. ../package-linuxarm64/CEF/
 
-      - name: Verify NuGet package contents
-        run: |
-          echo "=== NuGet Package Contents ==="
-          unzip -l artifacts/cef.redist.osx64.${{ env.CEF_VERSION }}.nupkg | head -50
-          echo ""
-          echo "Checking for libcef.dylib in package..."
-          unzip -l artifacts/cef.redist.osx64.${{ env.CEF_VERSION }}.nupkg | grep libcef.dylib
+                  echo "Copying Resources..."
+                  RESOURCES_DIR=$(find cef_binaries -type d -name "Resources" | head -1)
+                  cp -Rv "$RESOURCES_DIR"/. ../package-linuxarm64/CEF/
 
-      - name: Upload artifact
-        uses: actions/upload-artifact@v4
-        with:
-          name: cef.redist.osx64
-          path: artifacts/*.nupkg
-          retention-days: 30
+            - name: Strip debug symbols
+              working-directory: cef.redist.linux/cef.redist.linux
+              run: |
+                  echo "Stripping debug symbols with aarch64 strip..."
+                  aarch64-linux-gnu-strip -v -s package-linuxarm64/CEF/libcef.so
+                  aarch64-linux-gnu-strip -v -s package-linuxarm64/CEF/libEGL.so
+                  aarch64-linux-gnu-strip -v -s package-linuxarm64/CEF/libGLESv2.so
+                  aarch64-linux-gnu-strip -v -s package-linuxarm64/CEF/libvk_swiftshader.so
+                  aarch64-linux-gnu-strip -v -s package-linuxarm64/CEF/libvulkan.so.1
 
-  build-macos-arm64:
-    name: Build macOS ARM64 Package
-    runs-on: macos-14  # Apple Silicon (M1/M2)
-    if: ${{ github.event.inputs.packages != 'linux-only' }}
-    
-    steps:
-      - name: Checkout repository
-        uses: actions/checkout@v4
+            - name: Verify CEF files
+              working-directory: cef.redist.linux/cef.redist.linux
+              run: |
+                  echo "=== Verifying CEF package contents ==="
+                  echo "CEF directory structure:"
+                  find package-linuxarm64 -type f | head -50
+                  echo ""
+                  echo "Key files check:"
+                  ls -la package-linuxarm64/CEF/libcef.so
+                  ls -la package-linuxarm64/CEF/icudtl.dat || echo "Warning: icudtl.dat not found"
+                  echo ""
+                  echo "Total size:"
+                  du -sh package-linuxarm64/
 
-      - name: Download and extract CEF binaries
-        working-directory: cef.redist.osx/cef.redist.osx
-        run: |
-          mkdir -p tmp-osx.arm64
-          cd tmp-osx.arm64
-          
-          echo "Downloading CEF binaries for macOS ARM64..."
-          curl -L -o cef.tar.bz2 "https://cef-builds.spotifycdn.com/cef_binary_${CEF_BUILD_VERSION}_macosarm64_minimal.tar.bz2"
-          
-          echo "Extracting CEF binaries..."
-          mkdir -p cef_binaries
-          tar -jxf cef.tar.bz2 -C ./cef_binaries
-          
-          echo "Locating CEF framework..."
-          CEFFRAMEWORK_DIR="$(find cef_binaries -type d -name 'Chromium Embedded Framework.framework' | head -1)"
-          echo "Found framework at: $CEFFRAMEWORK_DIR"
-          
-          echo "Creating package directory..."
-          mkdir -p ../package-osx.arm64/CEF/Resources
-          
-          echo "Copying CEF binaries..."
-          cp "$CEFFRAMEWORK_DIR/Chromium Embedded Framework" ../package-osx.arm64/CEF/libcef.dylib
-          cp "$CEFFRAMEWORK_DIR/Libraries/"* ../package-osx.arm64/CEF/
-          cp "$CEFFRAMEWORK_DIR/Resources/"* ../package-osx.arm64/CEF/Resources/ 2>/dev/null || true
-          cp "$CEFFRAMEWORK_DIR/Resources/en.lproj/"* ../package-osx.arm64/CEF/Resources/ 2>/dev/null || true
+            - name: Install NuGet
+              uses: nuget/setup-nuget@v2
 
-      - name: Verify CEF files
-        working-directory: cef.redist.osx/cef.redist.osx
-        run: |
-          echo "=== Verifying CEF package contents ==="
-          echo "CEF directory structure:"
-          find package-osx.arm64 -type f | head -50
-          echo ""
-          echo "Key files check:"
-          ls -la package-osx.arm64/CEF/libcef.dylib
-          ls -la package-osx.arm64/CEF/Resources/icudtl.dat || echo "Warning: icudtl.dat not found"
-          echo ""
-          echo "Total size:"
-          du -sh package-osx.arm64/
+            - name: Create NuGet package
+              working-directory: cef.redist.linux/cef.redist.linux
+              run: |
+                  nuget pack cef.redist.linux.nuspec \
+                    -Properties "version=${{ env.CEF_VERSION }};id=linuxarm64" \
+                    -OutputDirectory ../../artifacts
 
-      - name: Install NuGet
-        uses: nuget/setup-nuget@v2
+            - name: Verify NuGet package contents
+              run: |
+                  echo "=== NuGet Package Contents ==="
+                  unzip -l artifacts/cef.redist.linuxarm64.${{ env.CEF_VERSION }}.nupkg | head -50
+                  echo ""
+                  echo "Checking for libcef.so in package..."
+                  unzip -l artifacts/cef.redist.linuxarm64.${{ env.CEF_VERSION }}.nupkg | grep libcef.so
 
-      - name: Create NuGet package
-        working-directory: cef.redist.osx/cef.redist.osx
-        run: |
-          nuget pack cef.redist.osx.nuspec \
-            -Properties "version=${{ env.CEF_VERSION }};id=osx.arm64" \
-            -OutputDirectory ../../artifacts
+            - name: Upload artifact
+              uses: actions/upload-artifact@v4
+              with:
+                  name: cef.redist.linuxarm64
+                  path: artifacts/*.nupkg
+                  retention-days: 30
 
-      - name: Verify NuGet package contents
-        run: |
-          echo "=== NuGet Package Contents ==="
-          unzip -l artifacts/cef.redist.osx.arm64.${{ env.CEF_VERSION }}.nupkg | head -50
-          echo ""
-          echo "Checking for libcef.dylib in package..."
-          unzip -l artifacts/cef.redist.osx.arm64.${{ env.CEF_VERSION }}.nupkg | grep libcef.dylib
+    build-macos-x64:
+        name: Build macOS x64 Package
+        runs-on: macos-15-intel # Intel-based macOS
+        if: ${{ github.event.inputs.packages != 'linux-only' }}
 
-      - name: Upload artifact
-        uses: actions/upload-artifact@v4
-        with:
-          name: cef.redist.osx.arm64
-          path: artifacts/*.nupkg
-          retention-days: 30
+        steps:
+            - name: Checkout repository
+              uses: actions/checkout@v4
 
-  # Summary job that collects all artifacts
-  summary:
-    name: Collect All Packages
-    runs-on: ubuntu-latest
-    needs: [build-linux-x64, build-linux-arm64, build-macos-x64, build-macos-arm64]
-    if: always()
-    
-    steps:
-      - name: Download all artifacts
-        uses: actions/download-artifact@v4
-        with:
-          path: all-packages
-          merge-multiple: true
+            - name: Download and extract CEF binaries
+              working-directory: cef.redist.osx/cef.redist.osx
+              run: |
+                  mkdir -p tmp-osx64
+                  cd tmp-osx64
 
-      - name: List all packages
-        run: |
-          echo "=== All Built Packages ==="
-          ls -la all-packages/
-          echo ""
-          echo "Package sizes:"
-          du -h all-packages/*.nupkg 2>/dev/null || echo "No packages found"
+                  echo "Downloading CEF binaries for macOS x64..."
+                  curl -L -f --retry 5 --retry-delay 10 --retry-all-errors \
+                    --connect-timeout 30 --max-time 600 \
+                    -o cef.tar.bz2 "https://cef-builds.spotifycdn.com/cef_binary_${CEF_BUILD_VERSION}_macosx64_minimal.tar.bz2"
 
-      - name: Upload combined artifact
-        uses: actions/upload-artifact@v4
-        with:
-          name: cef-redist-all-packages
-          path: all-packages/*.nupkg
-          retention-days: 30
+                  echo "Extracting CEF binaries..."
+                  mkdir -p cef_binaries
+                  tar -jxf cef.tar.bz2 -C ./cef_binaries
+
+                  echo "Locating CEF framework..."
+                  CEFFRAMEWORK_DIR="$(find cef_binaries -type d -name 'Chromium Embedded Framework.framework' | head -1)"
+                  echo "Found framework at: $CEFFRAMEWORK_DIR"
+
+                  echo "Creating package directory..."
+                  mkdir -p ../package-osx64/CEF/Resources
+
+                  echo "Copying CEF binaries..."
+                  cp "$CEFFRAMEWORK_DIR/Chromium Embedded Framework" ../package-osx64/CEF/libcef.dylib
+                  cp "$CEFFRAMEWORK_DIR/Libraries/"* ../package-osx64/CEF/
+                  cp "$CEFFRAMEWORK_DIR/Resources/"* ../package-osx64/CEF/Resources/ 2>/dev/null || true
+                  cp "$CEFFRAMEWORK_DIR/Resources/en.lproj/"* ../package-osx64/CEF/Resources/ 2>/dev/null || true
+
+            - name: Verify CEF files
+              working-directory: cef.redist.osx/cef.redist.osx
+              run: |
+                  echo "=== Verifying CEF package contents ==="
+                  echo "CEF directory structure:"
+                  find package-osx64 -type f | head -50
+                  echo ""
+                  echo "Key files check:"
+                  ls -la package-osx64/CEF/libcef.dylib
+                  ls -la package-osx64/CEF/Resources/icudtl.dat || echo "Warning: icudtl.dat not found"
+                  echo ""
+                  echo "Total size:"
+                  du -sh package-osx64/
+
+            - name: Install NuGet
+              uses: nuget/setup-nuget@v2
+
+            - name: Create NuGet package
+              working-directory: cef.redist.osx/cef.redist.osx
+              run: |
+                  nuget pack cef.redist.osx.nuspec \
+                    -Properties "version=${{ env.CEF_VERSION }};id=osx64" \
+                    -OutputDirectory ../../artifacts
+
+            - name: Verify NuGet package contents
+              run: |
+                  echo "=== NuGet Package Contents ==="
+                  unzip -l artifacts/cef.redist.osx64.${{ env.CEF_VERSION }}.nupkg | head -50
+                  echo ""
+                  echo "Checking for libcef.dylib in package..."
+                  unzip -l artifacts/cef.redist.osx64.${{ env.CEF_VERSION }}.nupkg | grep libcef.dylib
+
+            - name: Upload artifact
+              uses: actions/upload-artifact@v4
+              with:
+                  name: cef.redist.osx64
+                  path: artifacts/*.nupkg
+                  retention-days: 30
+
+    build-macos-arm64:
+        name: Build macOS ARM64 Package
+        runs-on: macos-15 # Apple Silicon (M1/M2)
+        if: ${{ github.event.inputs.packages != 'linux-only' }}
+
+        steps:
+            - name: Checkout repository
+              uses: actions/checkout@v4
+
+            - name: Download and extract CEF binaries
+              working-directory: cef.redist.osx/cef.redist.osx
+              run: |
+                  mkdir -p tmp-osx.arm64
+                  cd tmp-osx.arm64
+
+                  echo "Downloading CEF binaries for macOS ARM64..."
+                  curl -L -f --retry 5 --retry-delay 10 --retry-all-errors \
+                    --connect-timeout 30 --max-time 600 \
+                    -o cef.tar.bz2 "https://cef-builds.spotifycdn.com/cef_binary_${CEF_BUILD_VERSION}_macosarm64_minimal.tar.bz2"
+
+                  echo "Extracting CEF binaries..."
+                  mkdir -p cef_binaries
+                  tar -jxf cef.tar.bz2 -C ./cef_binaries
+
+                  echo "Locating CEF framework..."
+                  CEFFRAMEWORK_DIR="$(find cef_binaries -type d -name 'Chromium Embedded Framework.framework' | head -1)"
+                  echo "Found framework at: $CEFFRAMEWORK_DIR"
+
+                  echo "Creating package directory..."
+                  mkdir -p ../package-osx.arm64/CEF/Resources
+
+                  echo "Copying CEF binaries..."
+                  cp "$CEFFRAMEWORK_DIR/Chromium Embedded Framework" ../package-osx.arm64/CEF/libcef.dylib
+                  cp "$CEFFRAMEWORK_DIR/Libraries/"* ../package-osx.arm64/CEF/
+                  cp "$CEFFRAMEWORK_DIR/Resources/"* ../package-osx.arm64/CEF/Resources/ 2>/dev/null || true
+                  cp "$CEFFRAMEWORK_DIR/Resources/en.lproj/"* ../package-osx.arm64/CEF/Resources/ 2>/dev/null || true
+
+            - name: Verify CEF files
+              working-directory: cef.redist.osx/cef.redist.osx
+              run: |
+                  echo "=== Verifying CEF package contents ==="
+                  echo "CEF directory structure:"
+                  find package-osx.arm64 -type f | head -50
+                  echo ""
+                  echo "Key files check:"
+                  ls -la package-osx.arm64/CEF/libcef.dylib
+                  ls -la package-osx.arm64/CEF/Resources/icudtl.dat || echo "Warning: icudtl.dat not found"
+                  echo ""
+                  echo "Total size:"
+                  du -sh package-osx.arm64/
+
+            - name: Install NuGet
+              uses: nuget/setup-nuget@v2
+
+            - name: Create NuGet package
+              working-directory: cef.redist.osx/cef.redist.osx
+              run: |
+                  nuget pack cef.redist.osx.nuspec \
+                    -Properties "version=${{ env.CEF_VERSION }};id=osx.arm64" \
+                    -OutputDirectory ../../artifacts
+
+            - name: Verify NuGet package contents
+              run: |
+                  echo "=== NuGet Package Contents ==="
+                  unzip -l artifacts/cef.redist.osx.arm64.${{ env.CEF_VERSION }}.nupkg | head -50
+                  echo ""
+                  echo "Checking for libcef.dylib in package..."
+                  unzip -l artifacts/cef.redist.osx.arm64.${{ env.CEF_VERSION }}.nupkg | grep libcef.dylib
+
+            - name: Upload artifact
+              uses: actions/upload-artifact@v4
+              with:
+                  name: cef.redist.osx.arm64
+                  path: artifacts/*.nupkg
+                  retention-days: 30
+
+    # Summary job that collects all artifacts
+    summary:
+        name: Collect All Packages
+        runs-on: ubuntu-latest
+        needs:
+            [
+                build-linux-x64,
+                build-linux-arm64,
+                build-macos-x64,
+                build-macos-arm64,
+            ]
+        if: always()
+
+        steps:
+            - name: Download all artifacts
+              uses: actions/download-artifact@v4
+              with:
+                  path: all-packages
+                  merge-multiple: true
+
+            - name: List all packages
+              run: |
+                  echo "=== All Built Packages ==="
+                  ls -la all-packages/
+                  echo ""
+                  echo "Package sizes:"
+                  du -h all-packages/*.nupkg 2>/dev/null || echo "No packages found"
+
+            - name: Upload combined artifact
+              uses: actions/upload-artifact@v4
+              with:
+                  name: cef-redist-all-packages
+                  path: all-packages/*.nupkg
+                  retention-days: 30
