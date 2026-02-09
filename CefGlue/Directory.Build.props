@@ -1,19 +1,22 @@
 <?xml version="1.0" encoding="utf-8"?>
 <Project>
+    <!-- Import central CEF version configuration -->
+    <Import Project="$(MSBuildThisFileDirectory)\..\CefVersion.props" />
+
     <PropertyGroup>
         <DotnetVersion>net8.0</DotnetVersion>
         <LangVersion>latest</LangVersion>
         <AvaloniaVersion>11.0.9</AvaloniaVersion>
-        <CefRedistVersion>143.0.9</CefRedistVersion>
-        <CefRedistOSXVersion>143.0.9</CefRedistOSXVersion>
-        <CefRedistLinuxVersion>143.0.9</CefRedistLinuxVersion>
+        <CefRedistVersion>$(CefVersion)</CefRedistVersion>
+        <CefRedistOSXVersion>$(CefVersion)</CefRedistOSXVersion>
+        <CefRedistLinuxVersion>$(CefVersion)</CefRedistLinuxVersion>
         <Platforms>x64;ARM64</Platforms>
         <Configurations>Debug;DebugWindowlessRender;Release;ReleaseWPFAvalonia</Configurations>
     </PropertyGroup>
 
     <PropertyGroup>
         <PackageOutputPath>$(MSBuildProjectDirectory)\..\Nuget\output</PackageOutputPath>
-        <Version>143.7499.40</Version>
+        <Version>$(CefGlueVersion)</Version>
         <Authors>XiliumHQ,OutSystems</Authors>
         <Product>CefGlue</Product>
         <AssemblyTitle>CefGlue</AssemblyTitle>

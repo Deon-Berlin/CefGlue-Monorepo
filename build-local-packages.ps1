@@ -4,7 +4,9 @@
 $ErrorActionPreference = "Stop"
 $ScriptRoot = $PSScriptRoot
 $LocalPackagesDir = Join-Path $ScriptRoot "LocalPackages"
-$CefVersion = "143.0.9"
+# Read CEF version from central config
+$CefVersionConfig = Get-Content (Join-Path $ScriptRoot "cef-version.json") | ConvertFrom-Json
+$CefVersion = $CefVersionConfig.cef_version
 
 # Detect OS - PowerShell Core has $IsWindows, $IsMacOS, $IsLinux
 # For Windows PowerShell 5.1, these don't exist, so we default to Windows

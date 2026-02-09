@@ -1,6 +1,6 @@
-# CefGlue - CEF 143.0.9 Fork
+# CefGlue - CEF 144.0.13 Fork
 
-This repository contains a fork of [CefGlue](https://github.com/OutSystems/CefGlue) updated to **CEF version 143.0.9** (Chromium 143.0.7499.40), along with the necessary CEF redistribution packages for Linux and macOS.
+This repository contains a fork of [CefGlue](https://github.com/OutSystems/CefGlue) updated to **CEF version 144.0.13** (Chromium 144.0.7559.133), along with the necessary CEF redistribution packages for Linux and macOS.
 
 ## Overview
 
@@ -8,7 +8,7 @@ CefGlue is a .NET binding for The Chromium Embedded Framework (CEF). It allows y
 
 ### Why This Fork?
 
-At the time of this fork, the official NuGet packages for the following CEF redistributables were not yet available for version 143.0.9:
+At the time of this fork, the official NuGet packages for the following CEF redistributables were not yet available for version 144.0.13:
 
 - `cef.redist.linux64`
 - `cef.redist.linuxarm64`
@@ -20,6 +20,8 @@ To work around this, the source repositories for these packages have been includ
 ## Repository Structure
 
 ```
+├── cef-version.json            # Central CEF version configuration (single source of truth)
+├── CefVersion.props            # MSBuild import for CEF version properties
 ├── CefGlue/                    # Main CefGlue .NET bindings and demo projects
 │   ├── CefGlue/                # Core CefGlue library (.NET wrapper for CEF)
 │   ├── CefGlue.Avalonia/       # Avalonia browser control implementation
@@ -49,9 +51,9 @@ To work around this, the source repositories for these packages have been includ
 
 | Component | Version |
 |-----------|---------|
-| CEF | 143.0.9 |
-| Chromium | 143.0.7499.40 |
-| CefGlue | 143.7499.40 |
+| CEF | 144.0.13 |
+| Chromium | 144.0.7559.133 |
+| CefGlue | 144.7559.133 |
 | Target Framework | .NET 8.0 |
 | Avalonia | 11.0.9 |
 
@@ -110,11 +112,11 @@ cd cef.redist.linux/cef.redist.linux
 
 # For x64
 ./make_cefredist.sh linux64
-nuget.exe pack cef.redist.linux.nuspec -P version=143.0.9 -P id=linux64
+nuget.exe pack cef.redist.linux.nuspec -P version=144.0.13 -P id=linux64
 
 # For ARM64
 ./make_cefredist.sh linuxarm64
-nuget.exe pack cef.redist.linux.nuspec -P version=143.0.9 -P id=linuxarm64
+nuget.exe pack cef.redist.linux.nuspec -P version=144.0.13 -P id=linuxarm64
 ```
 
 ### macOS
@@ -124,11 +126,11 @@ cd cef.redist.osx/cef.redist.osx
 
 # For x64
 ./make_cefredist.sh osx64
-nuget.exe pack cef.redist.osx.nuspec -P version=143.0.9 -P id=osx64
+nuget.exe pack cef.redist.osx.nuspec -P version=144.0.13 -P id=osx64
 
 # For ARM64
 ./make_cefredist.sh osx.arm64
-nuget.exe pack cef.redist.osx.nuspec -P version=143.0.9 -P id=osx.arm64
+nuget.exe pack cef.redist.osx.nuspec -P version=144.0.13 -P id=osx.arm64
 ```
 
 ## Linux ARM64 Notes

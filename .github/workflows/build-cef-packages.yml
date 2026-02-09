@@ -2,13 +2,13 @@ name: Build CEF Redistribution Packages
 
 on:
     push:
-        branches: [main, cef143]
+        branches: [main, cef144]
         paths:
             - "cef.redist.linux/**"
             - "cef.redist.osx/**"
             - ".github/workflows/build-cef-packages.yml"
     pull_request:
-        branches: [main, cef143]
+        branches: [main, cef144]
         paths:
             - "cef.redist.linux/**"
             - "cef.redist.osx/**"
@@ -26,8 +26,8 @@ on:
                     - macos-only
 
 env:
-    CEF_VERSION: "143.0.9"
-    CEF_BUILD_VERSION: "143.0.9+ge88e818+chromium-143.0.7499.40"
+    CEF_VERSION: "144.0.13"
+    CEF_BUILD_VERSION: "144.0.13+g9f739aa+chromium-144.0.7559.133"
 
 jobs:
     build-linux-x64:
