@@ -32,12 +32,22 @@ namespace Xilium.CefGlue.Common
             settings.UncaughtExceptionStackSize = 100; // for uncaught exception event work properly
 
             var basePath = AppContext.BaseDirectory;
-            var probingPaths = GetSubProcessPaths(basePath);
-            var subProcessPath = probingPaths.FirstOrDefault(p => File.Exists(p));
-            if (subProcessPath == null)
-                throw new FileNotFoundException($"Unable to find SubProcess. Probed locations: {string.Join(Environment.NewLine, probingPaths)}");
+            
+            if (settings.BrowserSubprocessPath != null)
+            {
+                if (!File.Exists(settings.BrowserSubprocessPath))
+                    throw new FileNotFoundException($"Specified BrowserSubprocessPath does not exist: {settings.BrowserSubprocessPath}");
+            }
+            else
+            {
+                var probingPaths = GetSubProcessPaths(basePath).ToList();
+                var subProcessPath = probingPaths.FirstOrDefault(p => File.Exists(p));
+                if (subProcessPath == null)
+                    throw new FileNotFoundException($"Unable to find SubProcess. Probed locations: {string.Join(Environment.NewLine, probingPaths)}");
 
-            settings.BrowserSubprocessPath = subProcessPath;
+                settings.BrowserSubprocessPath = subProcessPath;
+                Console.WriteLine($"[CefRuntimeLoader] Using subprocess: {subProcessPath}");
+            }
 
             switch (CefRuntime.Platform)
             {
@@ -49,7 +59,7 @@ namespace Xilium.CefGlue.Common
                     var resourcesPath = Path.Combine(basePath, "Resources");
                     if (!Directory.Exists(resourcesPath))
                     {
-                        throw new FileNotFoundException($"Unable to find Resources folder");
+                        throw new FileNotFoundException($"Unable to find Resources folder at: {resourcesPath}");
                     }
 
                     settings.NoSandbox = true;
@@ -94,10 +104,16 @@ namespace Xilium.CefGlue.Common
             yield return Path.Combine(baseDirectory, DefaultBrowserProcessDirectory, BrowserProcessFileName);
             yield return Path.Combine(baseDirectory, BrowserProcessFileName);
 
+            baseDirectory = Path.Combine(Path.GetDirectoryName(baseDirectory), "CEF");
+            yield return Path.Combine(baseDirectory, DefaultBrowserProcessDirectory, BrowserProcessFileName);
+            yield return Path.Combine(baseDirectory, BrowserProcessFileName);
+
             // The executing DLL might not be in the current domain directory (plugins scenario)
             baseDirectory = Path.GetDirectoryName(Assembly.GetExecutingAssembly().Location);
             yield return Path.Combine(baseDirectory, DefaultBrowserProcessDirectory, BrowserProcessFileName);
             yield return Path.Combine(baseDirectory, BrowserProcessFileName);
+            
+            
         }
 
         internal static void Load(BrowserProcessHandler browserProcessHandler = null)

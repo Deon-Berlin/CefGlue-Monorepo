@@ -14,13 +14,19 @@ namespace Xilium.CefGlue.Demo.Avalonia
             // generate a unique cache path to avoid problems when launching more than one process
             // https://www.magpcss.org/ceforum/viewtopic.php?f=6&t=19665
             var cachePath = Path.Combine(Path.GetTempPath(), "CefGlue_" + Guid.NewGuid().ToString().Replace("-", null));
-            
+            var logPath = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.Desktop), "logs");
+            Directory.CreateDirectory(logPath);
+            Console.WriteLine($"[Avalonia] CEF cache: {cachePath}");
+            Console.WriteLine($"[Avalonia] CEF logs: {logPath}");
+
             AppDomain.CurrentDomain.ProcessExit += delegate { Cleanup(cachePath); };
             AppBuilder.Configure<App>()
                 .UsePlatformDetect()
                 .With(new Win32PlatformOptions())
                 .AfterSetup(_ => CefRuntimeLoader.Initialize(new CefSettings {
                         RootCachePath = cachePath,
+                        LogSeverity = CefLogSeverity.Verbose,
+                        LogFile = Path.Combine(logPath, "cef_avalonia_debug.log"),
                     },
                     customSchemes: [
                         new CustomScheme

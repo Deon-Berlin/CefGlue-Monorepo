@@ -28,6 +28,8 @@ Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Solution Items", "Solution 
 		Directory.Packages.props = Directory.Packages.props
 		CefGlue.Packages.props = CefGlue.Packages.props
 		Nuget.config = Nuget.config
+		..\cef-version.json = ..\cef-version.json
+		..\CefVersion.props = ..\CefVersion.props
 	EndProjectSection
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "CefGlue.Demo.WPF", "CefGlue.Demo.WPF\CefGlue.Demo.WPF.csproj", "{8E758128-CA79-4533-963E-91A1BF0558FB}"
@@ -37,6 +39,8 @@ EndProject
 Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "CefGlue.Tests", "CefGlue.Tests\CefGlue.Tests.csproj", "{F7E38B04-0D84-4540-B608-4887E6C1B46B}"
 EndProject
 Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "CefGlue.Common.Shared", "CefGlue.Common.Shared\CefGlue.Common.Shared.csproj", "{BA0F8218-A7D3-4C90-AA4D-F914A3C974E9}"
+EndProject
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "CefGlue.BrowserProcess.Core", "CefGlue.BrowserProcess.Core\CefGlue.BrowserProcess.Core.csproj", "{D3EA98D1-099A-49C7-AB48-BCF9147B5A33}"
 EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
@@ -190,6 +194,22 @@ Global
 		{BA0F8218-A7D3-4C90-AA4D-F914A3C974E9}.ReleaseWPFAvalonia|x64.Build.0 = Release|x64
 		{BA0F8218-A7D3-4C90-AA4D-F914A3C974E9}.Debug|x64.ActiveCfg = Debug|x64
 		{BA0F8218-A7D3-4C90-AA4D-F914A3C974E9}.Debug|x64.Build.0 = Debug|x64
+		{D3EA98D1-099A-49C7-AB48-BCF9147B5A33}.Debug|ARM64.ActiveCfg = Debug|ARM64
+		{D3EA98D1-099A-49C7-AB48-BCF9147B5A33}.Debug|ARM64.Build.0 = Debug|ARM64
+		{D3EA98D1-099A-49C7-AB48-BCF9147B5A33}.Release|ARM64.ActiveCfg = Release|ARM64
+		{D3EA98D1-099A-49C7-AB48-BCF9147B5A33}.Release|ARM64.Build.0 = Release|ARM64
+		{D3EA98D1-099A-49C7-AB48-BCF9147B5A33}.Debug_WindowlessRender|ARM64.ActiveCfg = Debug_WindowlessRender|ARM64
+		{D3EA98D1-099A-49C7-AB48-BCF9147B5A33}.Debug_WindowlessRender|ARM64.Build.0 = Debug_WindowlessRender|ARM64
+		{D3EA98D1-099A-49C7-AB48-BCF9147B5A33}.ReleaseWPFAvalonia|ARM64.ActiveCfg = Release|ARM64
+		{D3EA98D1-099A-49C7-AB48-BCF9147B5A33}.ReleaseWPFAvalonia|ARM64.Build.0 = Release|ARM64
+		{D3EA98D1-099A-49C7-AB48-BCF9147B5A33}.Debug_WindowlessRender|x64.ActiveCfg = Debug_WindowlessRender|x64
+		{D3EA98D1-099A-49C7-AB48-BCF9147B5A33}.Debug_WindowlessRender|x64.Build.0 = Debug_WindowlessRender|x64
+		{D3EA98D1-099A-49C7-AB48-BCF9147B5A33}.Release|x64.ActiveCfg = Release|x64
+		{D3EA98D1-099A-49C7-AB48-BCF9147B5A33}.Release|x64.Build.0 = Release|x64
+		{D3EA98D1-099A-49C7-AB48-BCF9147B5A33}.ReleaseWPFAvalonia|x64.ActiveCfg = Release|x64
+		{D3EA98D1-099A-49C7-AB48-BCF9147B5A33}.ReleaseWPFAvalonia|x64.Build.0 = Release|x64
+		{D3EA98D1-099A-49C7-AB48-BCF9147B5A33}.Debug|x64.ActiveCfg = Debug|x64
+		{D3EA98D1-099A-49C7-AB48-BCF9147B5A33}.Debug|x64.Build.0 = Debug|x64
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE

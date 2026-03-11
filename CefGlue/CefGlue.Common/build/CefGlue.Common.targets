@@ -19,14 +19,14 @@
             <PublishState>Included</PublishState>
         </None>
         <!-- Copy dylibs to BrowserProcess directory from the CEF package, not from OutDir -->
-        <None Condition="'$(CefGlueTargetPlatform)' == 'osx-x64'" Include="@(CefRedistOSX64)" Exclude="@(CefRedistOSX64->'%(RootDir)%(Directory)Resources\**\*.*')">
+        <None Condition="'$(CefGlueTargetPlatform)' == 'osx-x64' and $(UseCustomBrowserProcess) != 'true'" Include="@(CefRedistOSX64)" Exclude="@(CefRedistOSX64->'%(RootDir)%(Directory)Resources\**\*.*')">
             <Visible>false</Visible>
             <Link>$(OutputDirectory)$(CefGlueBrowserProcessDir)\%(FileName)%(Extension)</Link>
             <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
             <CopyToPublishDirectory>PreserveNewest</CopyToPublishDirectory>
             <PublishState>Included</PublishState>
         </None>
-        <None Condition="'$(CefGlueTargetPlatform)' == 'osx-arm64'" Include="@(CefRedistOSXARM64)" Exclude="@(CefRedistOSXARM64->'%(RootDir)%(Directory)Resources\**\*.*')">
+        <None Condition="'$(CefGlueTargetPlatform)' == 'osx-arm64' and $(UseCustomBrowserProcess) != 'true'" Include="@(CefRedistOSXARM64)" Exclude="@(CefRedistOSXARM64->'%(RootDir)%(Directory)Resources\**\*.*')">
             <Visible>false</Visible>
             <Link>$(OutputDirectory)$(CefGlueBrowserProcessDir)\%(FileName)%(Extension)</Link>
             <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>

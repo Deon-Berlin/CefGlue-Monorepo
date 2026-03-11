@@ -18,11 +18,11 @@ namespace Xilium.CefGlue.Common
 
         #region Disposable
 
-        public BaseCefBrowser(Func<CefRequestContext> cefRequestContextFactory = null)
+        public BaseCefBrowser(Func<CefRequestContext> cefRequestContextFactory = null, BrowserProcessHandler browserProcessHandler = null)
         {
             if (!CefRuntimeLoader.IsLoaded)
             {
-                CefRuntimeLoader.Load();
+                CefRuntimeLoader.Load(browserProcessHandler);
             }
 
 #if HAS_NLOG

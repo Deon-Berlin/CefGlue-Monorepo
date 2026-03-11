@@ -5,4 +5,18 @@
     <DocumentationFile />
   </PropertyGroup>
 
+  <PropertyGroup Condition="'$(PackageId)' == ''" >
+    <PackageId>$(AssemblyName)</PackageId>
+  </PropertyGroup>
+    
+  <PropertyGroup Condition="'$(PackageId)' != ''">
+    <PackageId>$(PackageId.Replace('Xilium.', ''))</PackageId>
+    <GeneratePackageOnBuild>true</GeneratePackageOnBuild>
+  </PropertyGroup>
+  
+  <PropertyGroup Condition="'$(PackageId)' != '' and '$(PackagePrefix)' != ''">
+    <PackageId>$(PackagePrefix).$(PackageId)</PackageId>
+    <GeneratePackageOnBuild>true</GeneratePackageOnBuild>
+  </PropertyGroup>
+
 </Project>

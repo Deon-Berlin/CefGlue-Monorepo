@@ -5,7 +5,7 @@ using Xilium.CefGlue.Common.Handlers;
 
 namespace Xilium.CefGlue.Avalonia
 {
-    internal class AvaloniaBrowserProcessHandler : BrowserProcessHandler
+    public class AvaloniaBrowserProcessHandler : BrowserProcessHandler
     {
         private IDisposable _current;
         private object _schedule = new object();
