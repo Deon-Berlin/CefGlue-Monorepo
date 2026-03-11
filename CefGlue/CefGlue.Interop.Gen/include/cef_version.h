@@ -1,4 +1,4 @@
-// Copyright (c) 2025 Marshall A. Greenblatt. All rights reserved.
+// Copyright (c) 2026 Marshall A. Greenblatt. All rights reserved.
 //
 // Redistribution and use in source and binary forms, with or without
 // modification, are permitted provided that the following conditions are
@@ -35,18 +35,18 @@
 #ifndef CEF_INCLUDE_CEF_VERSION_H_
 #define CEF_INCLUDE_CEF_VERSION_H_
 
-#define CEF_VERSION "139.0.28+g55ab8a8+chromium-139.0.7258.139"
-#define CEF_VERSION_MAJOR 139
+#define CEF_VERSION "145.0.26+g6ed7554+chromium-145.0.7632.110"
+#define CEF_VERSION_MAJOR 145
 #define CEF_VERSION_MINOR 0
-#define CEF_VERSION_PATCH 28
-#define CEF_COMMIT_NUMBER 3257
-#define CEF_COMMIT_HASH "55ab8a88cebc781e2de3eb1bc9dad9fe4cf3279f"
-#define COPYRIGHT_YEAR 2025
+#define CEF_VERSION_PATCH 26
+#define CEF_COMMIT_NUMBER 3449
+#define CEF_COMMIT_HASH "6ed7554bb3a1cf0b37b7efa4f6da427a0e1aa93a"
+#define COPYRIGHT_YEAR 2026
 
-#define CHROME_VERSION_MAJOR 139
+#define CHROME_VERSION_MAJOR 145
 #define CHROME_VERSION_MINOR 0
-#define CHROME_VERSION_BUILD 7258
-#define CHROME_VERSION_PATCH 139
+#define CHROME_VERSION_BUILD 7632
+#define CHROME_VERSION_PATCH 110
 
 #define DO_MAKE_STRING(p) #p
 #define MAKE_STRING(p) DO_MAKE_STRING(p)

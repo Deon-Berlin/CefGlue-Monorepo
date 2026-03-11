@@ -26,8 +26,8 @@ on:
                     - macos-only
 
 env:
-    CEF_VERSION: "144.0.13"
-    CEF_BUILD_VERSION: "144.0.13+g9f739aa+chromium-144.0.7559.133"
+    CEF_VERSION: "145.0.26"
+    CEF_BUILD_VERSION: "145.0.26+g6ed7554+chromium-145.0.7632.110"
 
 jobs:
     build-linux-x64:

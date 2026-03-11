@@ -119,7 +119,7 @@ Run the interop generator to update the C# bindings from the new headers:
 
 ```bash
 cd CefGlue/CefGlue.Interop.Gen
-python3 make_interop.py
+python3 -B cefglue_interop_gen.py --cpp-header-dir include --cefglue-dir ../CefGlue/ --no-backup
 ```
 
 This updates:
