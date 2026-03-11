@@ -324,10 +324,15 @@ typedef enum {
   /// store origin blocklist from review notification permissions feature.
   CEF_CONTENT_SETTING_TYPE_NOTIFICATION_PERMISSION_REVIEW,
 
+#if CEF_API_ADDED(14000)
+  CEF_CONTENT_SETTING_TYPE_PRIVATE_NETWORK_GUARD_DEPRECATED,
+  CEF_CONTENT_SETTING_TYPE_PRIVATE_NETWORK_CHOOSER_DATA_DEPRECATED,
+#else
   /// Website setting to store permissions granted to access particular devices
   /// in private network.
   CEF_CONTENT_SETTING_TYPE_PRIVATE_NETWORK_GUARD,
   CEF_CONTENT_SETTING_TYPE_PRIVATE_NETWORK_CHOOSER_DATA,
+#endif
 
   /// Website setting which stores whether the browser has observed the user
   /// signing into an identity-provider based on observing the IdP-SignIn-Status
@@ -378,21 +383,31 @@ typedef enum {
   /// `net::features::kTpcdMetadataGrants` is enabled.
   CEF_CONTENT_SETTING_TYPE_TPCD_METADATA_GRANTS,
 
+#if CEF_API_ADDED(14400)
+  CEF_CONTENT_SETTING_TYPE_TPCD_TRIAL_DEPRECATED,
+#else
   /// Content Setting for 3PC accesses granted via 3PC deprecation trial.
   CEF_CONTENT_SETTING_TYPE_TPCD_TRIAL,
+#endif
 
+#if CEF_API_ADDED(14300)
+  CEF_CONTENT_SETTING_TYPE_TOP_LEVEL_TPCD_TRIAL_DEPRECATED,
+#else
   /// Content Setting for 3PC accesses granted via top-level 3PC deprecation
   /// trial. Similar to TPCD_TRIAL, but applicable at the page-level for the
   /// lifetime of the page that served the token, rather than being specific to
   /// a requesting-origin/top-level-site combination and persistent.
   CEF_CONTENT_SETTING_TYPE_TOP_LEVEL_TPCD_TRIAL,
+#endif
 
-/// Content Setting for a first-party origin trial that allows websites to
-/// enable third-party cookie deprecation.
-/// ALLOW (default): no effect (e.g. third-party cookies allowed, if not
-///                  blocked otherwise).
-/// BLOCK: third-party cookies blocked, but 3PCD mitigations enabled.
-#if CEF_API_ADDED(13601)
+#if CEF_API_ADDED(14300)
+  CEF_CONTENT_SETTING_TYPE_TOP_LEVEL_TPCD_ORIGIN_TRIAL_DEPRECATED,
+#elif CEF_API_ADDED(13601)
+  /// Content Setting for a first-party origin trial that allows websites to
+  /// enable third-party cookie deprecation.
+  /// ALLOW (default): no effect (e.g. third-party cookies allowed, if not
+  ///                  blocked otherwise).
+  /// BLOCK: third-party cookies blocked, but 3PCD mitigations enabled.
   CEF_CONTENT_SETTING_TYPE_TOP_LEVEL_TPCD_ORIGIN_TRIAL,
 #else
   CEF_CONTENT_SETTING_TOP_LEVEL_TPCD_ORIGIN_TRIAL,
@@ -531,6 +546,40 @@ typedef enum {
   CEF_CONTENT_SETTING_TYPE_SUSPICIOUS_NOTIFICATION_IDS,
 #endif
 
+#if CEF_API_ADDED(14000)
+  /// To support approximate geolocation, the permission is migrating to use
+  /// permissions with options, which won't be stored as ContentSettings. Upon
+  /// launch of the feature, GEOLOCATION and GEOLOCATION_WITH_OPTIONS should be
+  /// merged.
+  CEF_CONTENT_SETTING_TYPE_GEOLOCATION_WITH_OPTIONS,
+
+  /// Setting for enabling the Device Attributes API. Spec link:
+  /// https://wicg.github.io/WebApiDevice/device_attributes/
+  CEF_CONTENT_SETTING_TYPE_DEVICE_ATTRIBUTES,
+#endif
+
+#if CEF_API_ADDED(14200)
+  /// Stores per-origin state for permission heuristics. Currently used for
+  /// auto-granting geolocation element permission request after repeated
+  /// temporary grants.
+  CEF_CONTENT_SETTING_TYPE_PERMISSION_ACTIONS_HISTORY,
+
+  /// Website setting to indicate whether the user has selected "show original"
+  /// when suspicious warning is shown. If the user has selected this, the
+  /// notification permission will not be revoked based on suspicious verdict.
+  CEF_CONTENT_SETTING_TYPE_SUSPICIOUS_NOTIFICATION_SHOW_ORIGINAL,
+#endif
+
+#if CEF_API_ADDED(14500)
+  /// Content setting for whether the site is allowed to make local network
+  /// requests. Split from LOCAL_NETWORK_ACCESS.
+  CEF_CONTENT_SETTING_TYPE_LOCAL_NETWORK,
+
+  /// Content setting for whether the site is allowed to make loopback network
+  /// requests. Split from LOCAL_NETWORK_ACCESS.
+  CEF_CONTENT_SETTING_TYPE_LOOPBACK_NETWORK,
+#endif
+
   CEF_CONTENT_SETTING_TYPE_NUM_VALUES,
 } cef_content_setting_types_t;
 
@@ -544,7 +593,11 @@ typedef enum {
   CEF_CONTENT_SETTING_VALUE_BLOCK,
   CEF_CONTENT_SETTING_VALUE_ASK,
   CEF_CONTENT_SETTING_VALUE_SESSION_ONLY,
+#if CEF_API_ADDED(14000)
+  CEF_CONTENT_SETTING_VALUE_DETECT_IMPORTANT_CONTENT_DEPRECATED,
+#else
   CEF_CONTENT_SETTING_VALUE_DETECT_IMPORTANT_CONTENT,
+#endif
 
   CEF_CONTENT_SETTING_VALUE_NUM_VALUES,
 } cef_content_setting_values_t;

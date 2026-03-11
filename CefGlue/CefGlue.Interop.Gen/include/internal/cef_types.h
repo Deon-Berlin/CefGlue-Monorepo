@@ -574,8 +574,8 @@ typedef struct _cef_browser_settings_t {
   /// The maximum rate in frames per second (fps) that CefRenderHandler::OnPaint
   /// will be called for a windowless browser. The actual fps may be lower if
   /// the browser cannot generate frames at the requested rate. The minimum
-  /// value is 1 and the maximum value is 60 (default 30). This value can also
-  /// be changed dynamically via CefBrowserHost::SetWindowlessFrameRate.
+  /// value is 1 and the default value is 30. This value can also be changed
+  /// dynamically via CefBrowserHost::SetWindowlessFrameRate.
   ///
   int windowless_frame_rate;
 
@@ -3658,6 +3658,14 @@ typedef enum {
 #if CEF_API_ADDED(13800)
   CEF_CPAIT_LENS_OVERLAY_HOMEWORK,
 #endif
+#if CEF_API_ADDED(14000)
+  CEF_CPAIT_AI_MODE,
+#endif
+#if CEF_API_ADDED(14400)
+  CEF_CPAIT_READING_MODE,
+  CEF_CPAIT_CONTEXTUAL_SIDE_PANEL,
+  CEF_CPAIT_JS_OPTIMIZATIONS,
+#endif
   CEF_CPAIT_NUM_VALUES,
 } cef_chrome_page_action_icon_type_t;
 
@@ -3666,15 +3674,27 @@ typedef enum {
 /// ToolbarButtonType type.
 ///
 typedef enum {
-  CEF_CTBT_CAST,
-#if CEF_API_REMOVED(13600)
-  CEF_CTBT_DOWNLOAD,
-  CEF_CTBT_SEND_TAB_TO_SELF,
+#if CEF_API_ADDED(14000)
+  CEF_CTBT_CAST_DEPRECATED,
 #else
+  CEF_CTBT_CAST,
+#endif
+#if CEF_API_ADDED(13600)
   CEF_CTBT_DOWNLOAD_DEPRECATED,
   CEF_CTBT_SEND_TAB_TO_SELF_DEPRECATED,
+#else
+  CEF_CTBT_DOWNLOAD,
+  CEF_CTBT_SEND_TAB_TO_SELF,
 #endif
+#if CEF_API_ADDED(14000)
+  CEF_CTBT_SIDE_PANEL_DEPRECATED,
+  CEF_CTBT_MEDIA,
+  CEF_CTBT_TAB_SEARCH,
+  CEF_CTBT_BATTERY_SAVER,
+  CEF_CTBT_AVATAR,
+#else
   CEF_CTBT_SIDE_PANEL,
+#endif
   CEF_CTBT_NUM_VALUES,
 } cef_chrome_toolbar_button_type_t;
 
@@ -3828,6 +3848,10 @@ typedef enum {
   CEF_PERMISSION_TYPE_FILE_SYSTEM_ACCESS = 1 << 24,
 #if CEF_API_ADDED(13600)
   CEF_PERMISSION_TYPE_LOCAL_NETWORK_ACCESS = 1 << 25,
+#endif
+#if CEF_API_ADDED(14500)
+  CEF_PERMISSION_TYPE_LOCAL_NETWORK = 1 << 26,
+  CEF_PERMISSION_TYPE_LOOPBACK_NETWORK = 1 << 27,
 #endif
 } cef_permission_request_types_t;
 
@@ -4063,8 +4087,12 @@ typedef enum {
   CEF_TASK_TYPE_EXTENSION,
   /// A browser plugin guest process.
   CEF_TASK_TYPE_GUEST,
+#if CEF_API_ADDED(14000)
+  CEF_TASK_TYPE_PLUGIN_DEPRECATED,
+#else
   /// A plugin process.
   CEF_TASK_TYPE_PLUGIN,
+#endif
   /// A sandbox helper process
   CEF_TASK_TYPE_SANDBOX_HELPER,
   /// A dedicated worker running on the renderer process.

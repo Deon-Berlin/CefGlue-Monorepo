@@ -1,4 +1,4 @@
-// Copyright (c) 2025 Marshall A. Greenblatt. All rights reserved.
+// Copyright (c) 2026 Marshall A. Greenblatt. All rights reserved.
 //
 // Redistribution and use in source and binary forms, with or without
 // modification, are permitted provided that the following conditions are
@@ -169,30 +169,90 @@
 #define CEF_API_HASH_13900 "fd0b7f8ab5869224972340454690a42e91939488"
 #endif
 
-// Next version last updated August 21, 2025.
-#define CEF_API_VERSION_999998 999998
+// Added August 25, 2025.
+#define CEF_API_VERSION_14000 14000
 #if defined(OS_WIN)
-#define CEF_API_HASH_999998 "707508ab72072116ce0500e3d2bdd9f34b2d5cd8"
+#define CEF_API_HASH_14000 "a77810510fbf0ff5ee9768cf572941a9311c316c"
 #elif defined(OS_MAC)
-#define CEF_API_HASH_999998 "9b3ef316d9a3f554899c36139cfccb17767ca254"
+#define CEF_API_HASH_14000 "a280e368310e8ea75a21dc7ba8f192657b7c8455"
 #elif defined(OS_LINUX)
-#define CEF_API_HASH_999998 "fd0b7f8ab5869224972340454690a42e91939488"
+#define CEF_API_HASH_14000 "a9f5630f5a4fd8f43e003aff6f8a2cba7bcff18f"
 #endif
 
-// Experimental version last updated August 21, 2025.
+// Added October 06, 2025.
+#define CEF_API_VERSION_14100 14100
+#if defined(OS_WIN)
+#define CEF_API_HASH_14100 "2948bec685a469a829d99eb1e6b08ede0ff9b197"
+#elif defined(OS_MAC)
+#define CEF_API_HASH_14100 "9537beb8d28175dca77510c03f5bea55617a9f22"
+#elif defined(OS_LINUX)
+#define CEF_API_HASH_14100 "f0f231efab94eb818114490804b13fce61ab7f4e"
+#endif
+
+// Added October 15, 2025.
+#define CEF_API_VERSION_14200 14200
+#if defined(OS_WIN)
+#define CEF_API_HASH_14200 "1ce1d0945fb904ca48c16e2c2bdbbf25bfb7b12e"
+#elif defined(OS_MAC)
+#define CEF_API_HASH_14200 "4ef1c19a09a8ca2e523fea4f79215a6934de1071"
+#elif defined(OS_LINUX)
+#define CEF_API_HASH_14200 "18761cd4725392883e0d77a1db53b08a4cae7ac6"
+#endif
+
+// Added November 10, 2025.
+#define CEF_API_VERSION_14300 14300
+#if defined(OS_WIN)
+#define CEF_API_HASH_14300 "122bae6ae9a9961fb2fc27bd10aede159858f870"
+#elif defined(OS_MAC)
+#define CEF_API_HASH_14300 "5d611f7396aaf2dedd0c1e80c680360d998f971f"
+#elif defined(OS_LINUX)
+#define CEF_API_HASH_14300 "ad459cb758e4783c779771ed36185e8c9fd41132"
+#endif
+
+// Added December 16, 2025.
+#define CEF_API_VERSION_14400 14400
+#if defined(OS_WIN)
+#define CEF_API_HASH_14400 "430d1c4e4c958b53a8e383db3a5a38037ca9f51e"
+#elif defined(OS_MAC)
+#define CEF_API_HASH_14400 "fe0dbf4a2ce3b5acb0acc06aac4d7ac3010c2477"
+#elif defined(OS_LINUX)
+#define CEF_API_HASH_14400 "c64b3f0e5ddf11f2e7d296c4067cd887aa50878c"
+#endif
+
+// Added January 20, 2026.
+#define CEF_API_VERSION_14500 14500
+#if defined(OS_WIN)
+#define CEF_API_HASH_14500 "fd311ad9c02d2063d20e6fa3601d66229089b69f"
+#elif defined(OS_MAC)
+#define CEF_API_HASH_14500 "b2511b07e182653ba558bf1873cc45738ba598da"
+#elif defined(OS_LINUX)
+#define CEF_API_HASH_14500 "f57e722cb70b5ba2567aaaabfda35ab24d1bdf10"
+#endif
+
+// Next version last updated February 20, 2026.
+#define CEF_API_VERSION_999998 999998
+#if defined(OS_WIN)
+#define CEF_API_HASH_999998 "fd311ad9c02d2063d20e6fa3601d66229089b69f"
+#elif defined(OS_MAC)
+#define CEF_API_HASH_999998 "b2511b07e182653ba558bf1873cc45738ba598da"
+#elif defined(OS_LINUX)
+#define CEF_API_HASH_999998 "f57e722cb70b5ba2567aaaabfda35ab24d1bdf10"
+#endif
+
+// Experimental version last updated February 20, 2026.
 #define CEF_API_VERSION_999999 999999
 #if defined(OS_WIN)
-#define CEF_API_HASH_999999 "cd42ac8da10d84974b913dda3f07a0c5595fd8ee"
+#define CEF_API_HASH_999999 "d48f9c16e47566bb41436e734d87f481a297fad9"
 #elif defined(OS_MAC)
-#define CEF_API_HASH_999999 "fc21731f1caebb6377991ca96cd2201fdadd50fb"
+#define CEF_API_HASH_999999 "8be8d3c997bca509106ff8ca359ed351e36a4db7"
 #elif defined(OS_LINUX)
-#define CEF_API_HASH_999999 "42a1bfb9bde6cb7d7e77074e568a9278e2378150"
+#define CEF_API_HASH_999999 "cd7682a79bfd9ceb52ca6db8ca4a61b204dad5de"
 #endif
 
 // Oldest supported CEF version.
 #define CEF_API_VERSION_MIN CEF_API_VERSION_13300
 
 // Newest supported CEF version.
-#define CEF_API_VERSION_LAST CEF_API_VERSION_13900
+#define CEF_API_VERSION_LAST CEF_API_VERSION_14500
 
 #endif  // CEF_INCLUDE_CEF_API_VERSIONS_H_
