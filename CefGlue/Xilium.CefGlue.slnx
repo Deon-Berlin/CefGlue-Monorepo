@@ -1,0 +1,75 @@
+<Solution>
+  <Configurations>
+    <BuildType Name="Debug" />
+    <BuildType Name="Debug_WindowlessRender" />
+    <BuildType Name="Release" />
+    <BuildType Name="ReleaseWPFAvalonia" />
+    <Platform Name="ARM64" />
+    <Platform Name="x64" />
+  </Configurations>
+  <Folder Name="/Solution Items/">
+    <File Path="../cef-version.json" />
+    <File Path="../CefVersion.props" />
+    <File Path=".editorconfig" />
+    <File Path="CefGlue.CopyLocal.props" />
+    <File Path="CefGlue.Packages.props" />
+    <File Path="Directory.Build.props" />
+    <File Path="Directory.Build.targets" />
+    <File Path="Directory.Packages.props" />
+    <File Path="Nuget.config" />
+  </Folder>
+  <Project Path="CefGlue.Avalonia/CefGlue.Avalonia.csproj">
+    <BuildType Solution="ReleaseWPFAvalonia|*" Project="Release" />
+    <Platform Solution="*|ARM64" Project="ARM64" />
+    <Platform Solution="*|x64" Project="x64" />
+  </Project>
+  <Project Path="CefGlue.BrowserProcess.Core/CefGlue.BrowserProcess.Core.csproj">
+    <BuildType Solution="ReleaseWPFAvalonia|*" Project="Release" />
+    <Platform Solution="*|ARM64" Project="ARM64" />
+    <Platform Solution="*|x64" Project="x64" />
+  </Project>
+  <Project Path="CefGlue.BrowserProcess/CefGlue.BrowserProcess.csproj">
+    <BuildType Solution="ReleaseWPFAvalonia|*" Project="Release" />
+    <Platform Solution="*|ARM64" Project="ARM64" />
+    <Platform Solution="*|x64" Project="x64" />
+  </Project>
+  <Project Path="CefGlue.Common.Shared/CefGlue.Common.Shared.csproj">
+    <BuildType Solution="ReleaseWPFAvalonia|*" Project="Release" />
+    <Platform Solution="*|ARM64" Project="ARM64" />
+    <Platform Solution="*|x64" Project="x64" />
+  </Project>
+  <Project Path="CefGlue.Common/CefGlue.Common.csproj">
+    <BuildDependency Project="CefGlue.BrowserProcess/CefGlue.BrowserProcess.csproj" />
+    <BuildType Solution="ReleaseWPFAvalonia|*" Project="Release" />
+    <Platform Solution="*|ARM64" Project="ARM64" />
+    <Platform Solution="*|x64" Project="x64" />
+  </Project>
+  <Project Path="CefGlue.Demo.Avalonia/CefGlue.Demo.Avalonia.csproj">
+    <BuildDependency Project="CefGlue.BrowserProcess/CefGlue.BrowserProcess.csproj" />
+    <BuildType Solution="ReleaseWPFAvalonia|*" Project="Release" />
+    <Platform Solution="*|ARM64" Project="ARM64" />
+    <Platform Solution="*|x64" Project="x64" />
+    <Build Solution="ReleaseWPFAvalonia|*" Project="false" />
+  </Project>
+  <Project Path="CefGlue.Demo.WPF/CefGlue.Demo.WPF.csproj">
+    <BuildType Solution="ReleaseWPFAvalonia|*" Project="Release" />
+    <Platform Solution="*|ARM64" Project="ARM64" />
+    <Platform Solution="*|x64" Project="x64" />
+    <Build Solution="ReleaseWPFAvalonia|*" Project="false" />
+  </Project>
+  <Project Path="CefGlue.Tests/CefGlue.Tests.csproj">
+    <BuildType Solution="ReleaseWPFAvalonia|*" Project="Release" />
+    <Platform Solution="*|ARM64" Project="ARM64" />
+    <Platform Solution="*|x64" Project="x64" />
+  </Project>
+  <Project Path="CefGlue.WPF/CefGlue.WPF.csproj">
+    <BuildType Solution="ReleaseWPFAvalonia|*" Project="Release" />
+    <Platform Solution="*|ARM64" Project="ARM64" />
+    <Platform Solution="*|x64" Project="x64" />
+  </Project>
+  <Project Path="CefGlue/CefGlue.csproj">
+    <BuildType Solution="ReleaseWPFAvalonia|*" Project="Release" />
+    <Platform Solution="*|ARM64" Project="ARM64" />
+    <Platform Solution="*|x64" Project="x64" />
+  </Project>
+</Solution>

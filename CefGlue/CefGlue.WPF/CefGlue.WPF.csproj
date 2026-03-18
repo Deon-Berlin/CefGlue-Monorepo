@@ -33,20 +33,10 @@
     <Compile Include="..\CefGlue.Common\BaseCefBrowser.cs">
       <Link>Common\BaseCefBrowser.cs</Link>
     </Compile>
-    <AppDesigner Include="Properties\" />
   </ItemGroup>
     
   <ItemGroup>
-    <ProjectReference Include="..\CefGlue.Common\CefGlue.Common.csproj">
-      <PrivateAssets>none</PrivateAssets>
-    </ProjectReference>
-    <ProjectReference Include="..\CefGlue\CefGlue.csproj">
-      <PrivateAssets>all</PrivateAssets>
-    </ProjectReference>
-  </ItemGroup>
-    
-  <ItemGroup>
-    <PackageReference PrivateAssets="all" Include="System.Data.DataSetExtensions" />
-    <PackageReference Include="Microsoft.Windows.Compatibility" />
+    <ProjectReference Include="..\CefGlue.Common\CefGlue.Common.csproj" PrivateAssets="none" />
+    <ProjectReference Include="..\CefGlue\CefGlue.csproj" PrivateAssets="all" />
   </ItemGroup>
 </Project>

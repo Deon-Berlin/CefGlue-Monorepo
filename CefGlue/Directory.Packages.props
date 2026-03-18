@@ -38,8 +38,6 @@
         <PackageVersion Include="NUnit3TestAdapter" Version="3.17.0" />
         <PackageVersion Include="Microsoft.NET.Test.Sdk" Version="16.2.0" />
         <PackageVersion Include="Moq" Version="4.10.1" />
-        <PackageVersion Include="System.Data.DataSetExtensions" Version="4.5.0" />
-        <PackageVersion Include="Microsoft.Windows.Compatibility" Version="10.0.2" />
     </ItemGroup>
 
     <ItemGroup Condition="$([System.Text.RegularExpressions.Regex]::IsMatch($(DefineConstants), '(^|;)HAS_NLOG($|;)'))">
