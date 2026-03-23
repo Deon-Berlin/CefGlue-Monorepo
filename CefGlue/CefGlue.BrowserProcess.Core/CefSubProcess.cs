@@ -3,6 +3,7 @@ using System.Diagnostics;
 using System.Linq;
 using System.Runtime.InteropServices;
 using System.Threading.Tasks;
+using CefGlue;
 using Xilium.CefGlue.BrowserProcess.Helpers;
 using Xilium.CefGlue.Common.Shared;
 
@@ -23,8 +24,6 @@ public static class CefSubProcess
         try
         {
 #endif
-            NativeLibsLoader.Install();
-
             var parentProcessId = GetArgumentValue(args, CommandLineArgs.ParentProcessId);
             if (parentProcessId != null && int.TryParse(parentProcessId, out var parentProcessIdAsInt))
             {

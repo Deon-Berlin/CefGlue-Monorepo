@@ -13,6 +13,9 @@ cef.redist.linux/cef.redist.linux/tmp-*/
 cef.redist.linux/cef.redist.linux/package-*/
 cef.redist.osx/cef.redist.osx/tmp-*/
 cef.redist.osx/cef.redist.osx/package-*/
+runtime-packages/redist/
+runtime-packages/bin/
+runtime-packages/obj/
 
 # NuGet executable
 nuget.exe

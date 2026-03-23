@@ -1,14 +1,26 @@
-# Read version from central config
-SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-VERSION_FILE="${SCRIPT_DIR}/../../cef-version.json"
-if [ -f "$VERSION_FILE" ]; then
-    CEF_BUILD_VERSION=$(grep -o '"cef_build_version": *"[^"]*"' "$VERSION_FILE" | sed 's/"cef_build_version": *"//;s/"//')
+# Read version from central config if $2 is not set
+if [ -z "$2" ]; then
+    SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+    VERSION_FILE="${SCRIPT_DIR}/../cef-version.json"
+    if [ -f "$VERSION_FILE" ]; then
+        CEF_BUILD_VERSION=$(grep -o '"cef_build_version": *"[^"]*"' "$VERSION_FILE" | sed 's/"cef_build_version": *"//;s/"//')
+    else
+        echo "ERROR: cef-version.json not found at $VERSION_FILE"
+        exit 1
+    fi
 else
-    echo "ERROR: cef-version.json not found at $VERSION_FILE"
-    exit 1
+    CEF_BUILD_VERSION="$2"
 fi
 
-TMP="tmp-$1"
+# Extract version number (part before first +)
+CEF_VERSION="${CEF_BUILD_VERSION%%+*}"
+
+BASE="redist"
+if [ ! -d "$BASE" ]; then
+    mkdir "$BASE"
+fi
+
+TMP="$BASE/tmp-$1"
 OUTPUT="./package-$1"
 
 if [ "$1" == "linux64" ]; then 
@@ -26,8 +38,8 @@ cd "$TMP"
 rm -rf "$OUTPUT"
 mkdir ".$OUTPUT"
 
-CEFZIP="cef.tar.bz2"
-CEFBINARIES="cef_binaries"
+CEFZIP="cef-${CEF_VERSION}.tar.bz2"
+CEFBINARIES="cef_binaries-${CEF_VERSION}"
 
 if [ ! -f "$CEFZIP" ]; then
     URL="https://cef-builds.spotifycdn.com/cef_binary_${CEF_BUILD_VERSION//+/%2B}_${ARCH}_minimal.tar.bz2"
@@ -63,4 +75,4 @@ else
 	aarch64-linux-gnu-strip -v -s "${OUTPUT}/CEF/libvulkan.so.1"
 fi
 cd "$TMP" || exit 1
-cp -Rv "${PWD}/$(find $CEFBINARIES -name "Resources")/." ".$OUTPUT/CEF/"
+cp -Rv "${PWD}/$(find $CEFBINARIES -name "Resources")/." ".$OUTPUT/CEF/Resources"

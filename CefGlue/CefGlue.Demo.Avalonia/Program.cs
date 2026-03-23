@@ -1,6 +1,8 @@
 using System;
 using System.IO;
+using System.Reflection;
 using Avalonia;
+using Xilium.CefGlue.BrowserProcess;
 using Xilium.CefGlue.Common;
 using Xilium.CefGlue.Common.Shared;
 
@@ -11,6 +13,8 @@ namespace Xilium.CefGlue.Demo.Avalonia
 
         static int Main(string[] args)
         {
+            CefSubProcess.Run(args, true);
+            
             // generate a unique cache path to avoid problems when launching more than one process
             // https://www.magpcss.org/ceforum/viewtopic.php?f=6&t=19665
             var cachePath = Path.Combine(Path.GetTempPath(), "CefGlue_" + Guid.NewGuid().ToString().Replace("-", null));
@@ -19,6 +23,9 @@ namespace Xilium.CefGlue.Demo.Avalonia
             Console.WriteLine($"[Avalonia] CEF cache: {cachePath}");
             Console.WriteLine($"[Avalonia] CEF logs: {logPath}");
 
+            var subProcessPath = Assembly.GetExecutingAssembly().Location.Replace("MonoBundle", "MacOS")
+                .Replace(".dll", "");
+            
             AppDomain.CurrentDomain.ProcessExit += delegate { Cleanup(cachePath); };
             AppBuilder.Configure<App>()
                 .UsePlatformDetect()
@@ -27,6 +34,7 @@ namespace Xilium.CefGlue.Demo.Avalonia
                         RootCachePath = cachePath,
                         LogSeverity = CefLogSeverity.Verbose,
                         LogFile = Path.Combine(logPath, "cef_avalonia_debug.log"),
+                        BrowserSubprocessPath = subProcessPath,
                     },
                     customSchemes: [
                         new CustomScheme

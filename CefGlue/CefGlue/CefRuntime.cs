@@ -1,4 +1,6 @@
-﻿namespace Xilium.CefGlue
+﻿using CefGlue;
+
+namespace Xilium.CefGlue
 {
     using System;
     using System.IO;
@@ -17,6 +19,7 @@
         static CefRuntime()
         {
             _platform = DetectPlatform();
+            NativeLibsLoader.Install();
         }
 
         #region Platform Detection
@@ -109,67 +112,14 @@
             CheckVersionByApiHash();
         }
 
-        private static string FindLibrary(string libraryFileName)
-        {
-            // Search in AppDomain base directory and subdirectories
-            try
-            {
-                var found = Directory.EnumerateFiles(AppDomain.CurrentDomain.BaseDirectory, libraryFileName, SearchOption.AllDirectories).FirstOrDefault();
-                if (found != null) return found;
-            }
-            catch { /* Ignore search errors */ }
-
-            // Search upward from base directory (for subprocess scenarios)
-            var searchDir = AppDomain.CurrentDomain.BaseDirectory;
-            for (int i = 0; i < 5; i++) // Search up to 5 levels up
-            {
-                try
-                {
-                    var found = Directory.EnumerateFiles(searchDir, libraryFileName, SearchOption.AllDirectories).FirstOrDefault();
-                    if (found != null) return found;
-                }
-                catch { /* Ignore search errors */ }
-
-                // Also check for CEF subdirectory specifically
-                var cefDir = Path.Combine(searchDir, "CEF");
-                if (Directory.Exists(cefDir))
-                {
-                    var cefLibPath = Path.Combine(cefDir, libraryFileName);
-                    if (File.Exists(cefLibPath)) return cefLibPath;
-                }
-
-                var parent = Directory.GetParent(searchDir);
-                if (parent == null) break;
-                searchDir = parent.FullName;
-            }
-
-            return null;
-        }
-
         private static void CheckVersionByApiHash()
         {
             // We need to load libCEF before getting API Hash on Linux and macOS.
-            if (Platform == CefRuntimePlatform.Linux)
+            var libCefFile = CefRuntimeLocator.FindLibrary();
+            // if found, load the first one.
+            if (libCefFile != null)
             {
-                // find all the libcef.so files inside the application folder and its subfolders
-                var libCefFile = FindLibrary(libcef.DllName + ".so");
-
-                // if found, load the first one.
-                if (libCefFile != null)
-                {
-                    NativeLibrary.TryLoad(libCefFile, out _);
-                }
-            }
-            else if (Platform == CefRuntimePlatform.MacOS)
-            {
-                // find all the libcef.dylib files inside the application folder and its subfolders
-                var libCefFile = FindLibrary(libcef.DllName + ".dylib");
-
-                // if found, load the first one.
-                if (libCefFile != null)
-                {
-                    NativeLibrary.TryLoad(libCefFile, out _);
-                }
+                NativeLibrary.TryLoad(libCefFile, out _);
             }
 
             // get CEF_API_HASH_PLATFORM

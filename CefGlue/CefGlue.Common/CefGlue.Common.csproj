@@ -41,28 +41,29 @@
             <PrivateAssets>all</PrivateAssets>
         </ProjectReference>
 
-        <None Include="build\CefGlue.Common.props" Pack="True" PackagePath="build\CefGlue.Common$(PackageSuffix).props" />
-        <None Include="build\CefGlue.Common.targets" Pack="True" PackagePath="build\CefGlue.Common$(PackageSuffix).targets" />
-        <None Include="build\CefGlue.Common.props" Pack="True" PackagePath="buildTransitive\CefGlue.Common$(PackageSuffix).props" />
-        <None Include="build\CefGlue.Common.targets" Pack="True" PackagePath="buildTransitive\CefGlue.Common$(PackageSuffix).targets" />
+        <None Include="build\CefGlue.Common.props" Pack="True" PackagePath="build\CefGlue.Common.props" />
+        <None Include="build\CefGlue.Common.targets" Pack="True" PackagePath="build\CefGlue.Common.targets" />
+        <None Include="build\CefGlue.Common.props" Pack="True" PackagePath="buildTransitive\CefGlue.Common.props" />
+        <None Include="build\CefGlue.Common.targets" Pack="True" PackagePath="buildTransitive\CefGlue.Common.targets" />
     </ItemGroup>
 
-    <Target DependsOnTargets="ResolveReferences" Name="CopyProjectReferencesToPackage">
-        <ItemGroup>
-            <BuildOutputInPackage Include="@(ReferenceCopyLocalPaths-&gt;WithMetadataValue('ReferenceSourceTarget', 'ProjectReference'))" />
+<!--    <Target DependsOnTargets="ResolveReferences" Name="CopyProjectReferencesToPackage">-->
+<!--        <ItemGroup>-->
+<!--            <BuildOutputInPackage Include="@(ReferenceCopyLocalPaths-&gt;WithMetadataValue('ReferenceSourceTarget', 'ProjectReference'))" />-->
 
-            <TfmSpecificPackageFile Include="..\CefGlue.BrowserProcess\bin\$(Platform)\$(Configuration)\$(DotnetVersion)\win-$(ArchitectureConfig)\publish\**\*">
-                <PackagePath>bin\win-$(ArchitectureConfig)</PackagePath>
-            </TfmSpecificPackageFile>
-            
-            <TfmSpecificPackageFile Include="..\CefGlue.BrowserProcess\bin\$(Platform)\$(Configuration)\$(DotnetVersion)\linux-$(ArchitectureConfig)\publish\**\*">
-                <PackagePath>bin\linux-$(ArchitectureConfig)</PackagePath>
-            </TfmSpecificPackageFile>
+<!--            &lt;!&ndash; Package BrowserProcess executables using RID-based paths for NuGet convention &ndash;&gt;-->
+<!--            <TfmSpecificPackageFile Include="..\CefGlue.BrowserProcess\bin\$(Platform)\$(Configuration)\$(DotnetVersion)\win-$(ArchitectureConfig)\publish\**\*">-->
+<!--                <PackagePath>runtimes\win-$(ArchitectureConfig)\native\CefGlueBrowserProcess\%(RecursiveDir)%(Filename)%(Extension)</PackagePath>-->
+<!--            </TfmSpecificPackageFile>-->
 
-            <TfmSpecificPackageFile Include="..\CefGlue.BrowserProcess\bin\$(Platform)\$(Configuration)\$(DotnetVersion)\osx-$(ArchitectureConfig)\publish\**\*">
-                <PackagePath>bin\osx-$(ArchitectureConfig)</PackagePath>
-            </TfmSpecificPackageFile>
-        </ItemGroup>
-    </Target>
+<!--            <TfmSpecificPackageFile Include="..\CefGlue.BrowserProcess\bin\$(Platform)\$(Configuration)\$(DotnetVersion)\linux-$(ArchitectureConfig)\publish\**\*">-->
+<!--                <PackagePath>runtimes\linux-$(ArchitectureConfig)\native\CefGlueBrowserProcess\%(RecursiveDir)%(Filename)%(Extension)</PackagePath>-->
+<!--            </TfmSpecificPackageFile>-->
+
+<!--            <TfmSpecificPackageFile Include="..\CefGlue.BrowserProcess\bin\$(Platform)\$(Configuration)\$(DotnetVersion)\osx-$(ArchitectureConfig)\publish\**\*">-->
+<!--                <PackagePath>runtimes\osx-$(ArchitectureConfig)\native\CefGlueBrowserProcess\%(RecursiveDir)%(Filename)%(Extension)</PackagePath>-->
+<!--            </TfmSpecificPackageFile>-->
+<!--        </ItemGroup>-->
+<!--    </Target>-->
 
 </Project>

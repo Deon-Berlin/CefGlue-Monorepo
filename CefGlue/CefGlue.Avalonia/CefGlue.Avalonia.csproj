@@ -32,8 +32,4 @@
     </ProjectReference>
   </ItemGroup>
 
-  <ItemGroup>
-    <Folder Include="Platform\MacOS\" />
-    <Folder Include="Platform\Windows\" />
-  </ItemGroup>
 </Project>

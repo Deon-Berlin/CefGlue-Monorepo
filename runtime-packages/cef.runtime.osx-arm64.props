@@ -1,0 +1,43 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<Project ToolsVersion="4.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <PropertyGroup>
+    <CefRedistOSXArm64CopyAfterTargets Condition="'$(CefRedistOSXArm64CopyAfterTargets)' == ''">_LinkNativeExecutable</CefRedistOSXArm64CopyAfterTargets>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <CefRuntimeOSXArm64 Include="$(MSBuildThisFileDirectory)..\runtimes\osx-arm64\native\*.*" />
+    <_CefRuntimeOSXArm64Additional Include="$(MSBuildThisFileDirectory)..\CEF\osx-arm64\**\*.*" />
+
+    <CefRedistOSXArm64 Include="@(CefRuntimeOSXArm64)" />
+    <CefRedistOSXArm64Resources Include="@(_CefRuntimeOSXArm64Additional)" />
+
+    <CefRedistOSXArm64All Include="@(CefRuntimeOSXArm64)" />
+    <CefRedistOSXArm64All Include="@(_CefRuntimeOSXArm64Additional)" />
+  </ItemGroup>
+
+  <Target Name="_CefRedistOSXArm64CopyResources" AfterTargets="$(CefRedistOSXArm64CopyAfterTargets)" Condition="'$(OutputType)' == 'Exe' AND '$(RuntimeIdentifier)' == 'osx-arm64'">
+    <CallTarget Targets="CefRedistOSXArm64CopyResources" />
+  </Target>
+
+  <Target Name="CefRedistOSXArm64CopyResources">
+    <PropertyGroup Condition="'$(_AppBundlePath)' == ''">
+      <CefRedistOSXArm64TargetDir Condition="'$(CefRedistOSXArm64TargetDir)' == ''">$(TargetDir)</CefRedistOSXArm64TargetDir>
+      <CefRedistOSXArm64ResourceTargetDir Condition="'$(CefRedistOSXArm64ResourceTargetDir)' == ''">$(TargetDir)</CefRedistOSXArm64ResourceTargetDir>
+    </PropertyGroup>
+
+    <PropertyGroup Condition="'$(_AppBundlePath)' != ''">
+      <CefRedistOSXArm64TargetDir Condition="'$(CefRedistOSXArm64TargetDir)' == ''">$(_AppBundlePath)Contents/MonoBundle</CefRedistOSXArm64TargetDir>
+      <CefRedistOSXArm64ResourceTargetDir Condition="'$(CefRedistOSXArm64ResourceTargetDir)' == ''">$(_AppBundlePath)Contents/Resources</CefRedistOSXArm64ResourceTargetDir>
+    </PropertyGroup>
+
+    <ItemGroup>
+      <_CefRuntimeOSXArm64 Include="$(MSBuildThisFileDirectory)..\runtimes\osx-arm64\native\*.*" />
+      <_CefRuntimeOSXArm64Resources Include="$(MSBuildThisFileDirectory)..\CEF\osx-arm64\**\*.*" />
+    </ItemGroup>
+    
+    <Message Importance="high" Text="Copying Chromium Embedded Framework Runtime arm64 files from $(MSBuildThisFileDirectory)..\runtimes\osx-arm64\native to $(CefRedistOSXArm64TargetDir)" />
+    <Copy SourceFiles="@(_CefRuntimeOSXArm64)" DestinationFiles="@(_CefRuntimeOSXArm64->'$(CefRedistOSXArm64TargetDir)\%(RecursiveDir)%(Filename)%(Extension)')" SkipUnchangedFiles="true" />
+    <Message Importance="high" Text="Copying Chromium Embedded Framework Runtime resource files from $(MSBuildThisFileDirectory)..\CEF\osx-arm64 to $(CefRedistOSXArm64ResourceTargetDir)" />
+    <Copy SourceFiles="@(_CefRuntimeOSXArm64Resources)" DestinationFiles="@(_CefRuntimeOSXArm64Resources->'$(CefRedistOSXArm64ResourceTargetDir)\%(RecursiveDir)%(Filename)%(Extension)')" SkipUnchangedFiles="true" />
+  </Target>
+</Project>
