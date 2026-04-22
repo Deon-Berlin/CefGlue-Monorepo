@@ -38,12 +38,12 @@ namespace Xilium.CefGlue.Common
                 if (!File.Exists(settings.BrowserSubprocessPath))
                     throw new FileNotFoundException($"Specified BrowserSubprocessPath does not exist: {settings.BrowserSubprocessPath}");
             }
-            else
+            else if (CefRuntime.Platform != CefRuntimePlatform.MacOS)
             {
                 var probingPaths = GetSubProcessPaths(basePath).ToList();
                 var subProcessPath = probingPaths.FirstOrDefault(File.Exists);
                 if (subProcessPath == null)
-                    throw new FileNotFoundException($"Unable to find SubProcess. Probed locations: {string.Join(Environment.NewLine, probingPaths)}");
+                  throw new FileNotFoundException($"Unable to find SubProcess. Probed locations: {string.Join(Environment.NewLine, probingPaths)}");
 
                 settings.BrowserSubprocessPath = subProcessPath;
                 Console.WriteLine($"[CefRuntimeLoader] Using subprocess: {subProcessPath}");
@@ -57,19 +57,27 @@ namespace Xilium.CefGlue.Common
 
                 case CefRuntimePlatform.MacOS:
                     
-                    if (CefRuntimeLocator.GetResourceDirPath() is not {} resourcesPath)
-                    {
-                        throw new FileNotFoundException($"Unable to find Resources folder.");
-                    }
-
                     settings.NoSandbox = true;
                     settings.MultiThreadedMessageLoop = false;
                     settings.ExternalMessagePump = true;
-                    settings.MainBundlePath = CefRuntimeLocator.GetMainBundlePath();
-                    settings.FrameworkDirPath = CefRuntimeLocator.GetFrameworkDirPath();
-                    settings.ResourcesDirPath = resourcesPath;
 
-                    Console.WriteLine($"[CefRuntimeLoader] macOS paths - Framework: {basePath}, Resources: {resourcesPath}");
+                    // if a custom sub process is set, we need to configure the paths
+                    if (settings.BrowserSubprocessPath != null)
+                    {
+                        if (CefRuntimeLocator.GetResourceDirPath() is not {} resourcesPath)
+                        {
+                            throw new FileNotFoundException($"Unable to find Resources folder.");
+                        }
+                        
+                        settings.MainBundlePath = CefRuntimeLocator.GetMainBundlePath();
+                        settings.FrameworkDirPath = CefRuntimeLocator.GetFrameworkDirPath();
+                        settings.ResourcesDirPath = resourcesPath;    
+                    }
+                    else
+                    {
+                        // TODO: Check for helper apps in frameworks folder
+                    }
+
                     break;
                 
                 case CefRuntimePlatform.Linux:
@@ -84,13 +92,20 @@ namespace Xilium.CefGlue.Common
 
             // On Linux, with osr disable, the filename in CefMainArgs will be used as accessible name.
             // If the name is empty, chromium will crash at ui::AXNodeData:SetNamechecked.
-            var exeFileName = Process.GetCurrentProcess().MainModule.FileName;
+            var exeFileName = Path.GetFileName(Environment.ProcessPath);
             if (string.IsNullOrEmpty(exeFileName))
             {
                 exeFileName = "CefGlue";
             }
 
-            CefRuntime.Initialize(new CefMainArgs(new[] { exeFileName }), settings, new BrowserCefApp(customSchemes, flags, browserProcessHandler), IntPtr.Zero);
+            var args = new[] { 
+                exeFileName,
+#if DEBUG
+                "--use-mock-keychain"
+#endif
+            };
+            
+            CefRuntime.Initialize(new CefMainArgs(args), settings, new BrowserCefApp(customSchemes, flags, browserProcessHandler), IntPtr.Zero);
 
             if (customSchemes != null)
             {

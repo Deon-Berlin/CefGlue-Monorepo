@@ -16,7 +16,7 @@
       <DefineConstants>$(DefineConstants);WINDOWLESS</DefineConstants>
     </PropertyGroup>
 
-    <Import Project="$(ProjectDir)..\CefGlue.CopyLocal.props" />
+    <Import Project="$(ProjectDir)..\CefGlue.Packages.props" />
 
     <ItemGroup>
         <ProjectReference Include="..\CefGlue.WPF\CefGlue.WPF.csproj" />

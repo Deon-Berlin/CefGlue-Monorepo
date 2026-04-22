@@ -2,8 +2,6 @@
 using System.Diagnostics;
 using System.Linq;
 using System.Runtime.InteropServices;
-using System.Threading.Tasks;
-using CefGlue;
 using Xilium.CefGlue.BrowserProcess.Helpers;
 using Xilium.CefGlue.Common.Shared;
 
@@ -17,6 +15,12 @@ public static class CefSubProcess
         RunCef(args);
         if (exitAfterRun) Environment.Exit(0);
     }
+
+    public static string GetSubProcessPath() => CefRuntime.Platform switch
+    {
+       CefRuntimePlatform.MacOS => Environment.ProcessPath?.Replace("MonoBundle", "MacOS").Replace(".dll", ""),
+       _ => Environment.ProcessPath
+    };
     
     internal static void RunCef(string[] args)
     {
@@ -50,7 +54,7 @@ public static class CefSubProcess
             
             if (RuntimeInformation.IsOSPlatform(OSPlatform.Windows))
             {
-                System.Diagnostics.Debugger.Launch();
+                Debugger.Launch();
             }
             throw;
         }

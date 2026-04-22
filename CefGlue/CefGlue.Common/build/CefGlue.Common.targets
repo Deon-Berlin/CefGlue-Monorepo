@@ -1,54 +1,6 @@
 <Project>
-    <PropertyGroup>
-        <CefGlueBrowserProcessDir>CefGlueBrowserProcess</CefGlueBrowserProcessDir>
-    </PropertyGroup>
 
-    <!--
-        ===================================================================================
-        On MacOS the native package will copy the native parts automatically to the bundle.
-        =================================================================================== 
-    -->
-    
-    <ItemGroup Condition="'$(CefGlueTargetPlatform)' != '' AND $(CefGlueTargetPlatform.StartsWith('linux'))">
-        <None Condition="'$(CefGlueTargetPlatform)' == 'linux-x64'" Include="@(CefRedistLinux64)">
-            <Visible>false</Visible>
-            <Link>$(OutputDirectory)$(CefGlueBrowserProcessDir)\%(RecursiveDir)%(FileName)%(Extension)</Link>
-            <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
-            <CopyToPublishDirectory>PreserveNewest</CopyToPublishDirectory>
-            <PublishState>Included</PublishState>
-            <ExcludeFromSingleFile>true</ExcludeFromSingleFile>
-        </None>
-        <None Condition="'$(CefGlueTargetPlatform)' == 'linux-arm64'" Include="@(CefRedistLinuxARM64)">
-            <Visible>false</Visible>
-            <Link>$(OutputDirectory)$(CefGlueBrowserProcessDir)\%(RecursiveDir)%(FileName)%(Extension)</Link>
-            <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
-            <CopyToPublishDirectory>PreserveNewest</CopyToPublishDirectory>
-            <PublishState>Included</PublishState>
-            <ExcludeFromSingleFile>true</ExcludeFromSingleFile>
-        </None>
-    </ItemGroup>
-
-    <!--
-        ===================================================================================
-        Copy BrowserProcess executables (all platforms, unless using custom browser process)
-        ===================================================================================
-    -->
-    <ItemGroup Condition="'$(CefGlueUseCustomBrowserProcess)' != 'true'">
-        <None Include="@(CefGlueBrowserProcessFiles)">
-            <Visible>false</Visible>
-            <Link>$(OutputDirectory)$(CefGlueBrowserProcessDir)\%(RecursiveDir)%(FileName)%(Extension)</Link>
-            <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
-            <CopyToPublishDirectory>PreserveNewest</CopyToPublishDirectory>
-            <PublishState>Included</PublishState>
-            <ExcludeFromSingleFile>true</ExcludeFromSingleFile>
-        </None>
-    </ItemGroup>
-
-    <!--
-        ===================================================================================
-        Windows: Copy CEF DLLs and resources
-        ===================================================================================
-    -->
+    <!-- Copy CEF DLLs and resources on Windows, on macOS and linux this happening automatically -->
     <Target Name="ResolveCEFAssets"
             Condition="$([MSBuild]::IsOSPlatform('Windows')) and '$(CefGlueTargetPlatform)' != ''"
             AfterTargets="ResolvePackageAssets">
@@ -86,4 +38,5 @@
             </None>
         </ItemGroup>
     </Target>
+
 </Project>

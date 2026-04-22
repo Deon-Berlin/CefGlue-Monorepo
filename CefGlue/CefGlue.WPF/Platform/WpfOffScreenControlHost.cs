@@ -240,7 +240,7 @@ namespace Xilium.CefGlue.WPF.Platform
                 DispatcherPriority.Normal,
                 new Action(() =>
                 {
-                    var cursor = CursorInteropHelper.Create(new SafeFileHandle(cursorHandle, false));
+                    var cursor = CefCursorFactory.Current?.Create(cursorHandle, cursorType) ?? Cursors.Arrow;
                     _control.Cursor = cursor;
                 }));
 

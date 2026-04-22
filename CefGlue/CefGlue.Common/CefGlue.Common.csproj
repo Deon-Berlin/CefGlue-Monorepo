@@ -6,8 +6,6 @@
         <AssemblyName>Xilium.CefGlue.Common</AssemblyName>
         <RootNamespace>Xilium.CefGlue.Common</RootNamespace>
         <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
-        <PackageId>CefGlue.Common</PackageId>
-<!--        <TargetsForTfmSpecificBuildOutput>$(TargetsForTfmSpecificBuildOutput);CopyProjectReferencesToPackage</TargetsForTfmSpecificBuildOutput>-->
         <AllowedOutputExtensionsInPackageBuildOutputFolder>$(AllowedOutputExtensionsInPackageBuildOutputFolder);.pdb</AllowedOutputExtensionsInPackageBuildOutputFolder>
     </PropertyGroup>
 
@@ -25,45 +23,13 @@
     </ItemGroup>
 
     <ItemGroup>
-        <ProjectReference Include="..\CefGlue.Common.Shared\CefGlue.Common.Shared.csproj">
-            <ReferenceOutputAssembly>true</ReferenceOutputAssembly>
-            <IncludeAssets>CefGlue.Common.Shared.dll</IncludeAssets>
-        </ProjectReference>
+        <ProjectReference Include="..\CefGlue.Common.Shared\CefGlue.Common.Shared.csproj" />
+        <ProjectReference Include="..\CefGlue\CefGlue.csproj" />
 
-        <ProjectReference Include="..\CefGlue\CefGlue.csproj">
-            <ReferenceOutputAssembly>true</ReferenceOutputAssembly>
-            <IncludeAssets>CefGlue.dll</IncludeAssets>
-        </ProjectReference>
-
-        <!-- Forces BrowserProcess build before CopyProjectReferencesToPackage target run -->
-        <ProjectReference Include="..\CefGlue.BrowserProcess\CefGlue.BrowserProcess.csproj">
-            <ReferenceOutputAssembly>false</ReferenceOutputAssembly>
-            <PrivateAssets>all</PrivateAssets>
-        </ProjectReference>
-
-        <None Include="build\CefGlue.Common.props" Pack="True" PackagePath="build\CefGlue.Common.props" />
-        <None Include="build\CefGlue.Common.targets" Pack="True" PackagePath="build\CefGlue.Common.targets" />
-        <None Include="build\CefGlue.Common.props" Pack="True" PackagePath="buildTransitive\CefGlue.Common.props" />
-        <None Include="build\CefGlue.Common.targets" Pack="True" PackagePath="buildTransitive\CefGlue.Common.targets" />
+        <None Include="build\CefGlue.Common.props" Pack="True" PackagePath="build\CefGlue.$(CefGluePackageNameSuffix)Common.props" />
+        <None Include="build\CefGlue.Common.targets" Pack="True" PackagePath="build\CefGlue.$(CefGluePackageNameSuffix)Common.targets" />
+        <None Include="build\CefGlue.Common.props" Pack="True" PackagePath="buildTransitive\CefGlue.$(CefGluePackageNameSuffix)Common.props" />
+        <None Include="build\CefGlue.Common.targets" Pack="True" PackagePath="buildTransitive\CefGlue.$(CefGluePackageNameSuffix)Common.targets" />
     </ItemGroup>
-
-<!--    <Target DependsOnTargets="ResolveReferences" Name="CopyProjectReferencesToPackage">-->
-<!--        <ItemGroup>-->
-<!--            <BuildOutputInPackage Include="@(ReferenceCopyLocalPaths-&gt;WithMetadataValue('ReferenceSourceTarget', 'ProjectReference'))" />-->
-
-<!--            &lt;!&ndash; Package BrowserProcess executables using RID-based paths for NuGet convention &ndash;&gt;-->
-<!--            <TfmSpecificPackageFile Include="..\CefGlue.BrowserProcess\bin\$(Platform)\$(Configuration)\$(DotnetVersion)\win-$(ArchitectureConfig)\publish\**\*">-->
-<!--                <PackagePath>runtimes\win-$(ArchitectureConfig)\native\CefGlueBrowserProcess\%(RecursiveDir)%(Filename)%(Extension)</PackagePath>-->
-<!--            </TfmSpecificPackageFile>-->
-
-<!--            <TfmSpecificPackageFile Include="..\CefGlue.BrowserProcess\bin\$(Platform)\$(Configuration)\$(DotnetVersion)\linux-$(ArchitectureConfig)\publish\**\*">-->
-<!--                <PackagePath>runtimes\linux-$(ArchitectureConfig)\native\CefGlueBrowserProcess\%(RecursiveDir)%(Filename)%(Extension)</PackagePath>-->
-<!--            </TfmSpecificPackageFile>-->
-
-<!--            <TfmSpecificPackageFile Include="..\CefGlue.BrowserProcess\bin\$(Platform)\$(Configuration)\$(DotnetVersion)\osx-$(ArchitectureConfig)\publish\**\*">-->
-<!--                <PackagePath>runtimes\osx-$(ArchitectureConfig)\native\CefGlueBrowserProcess\%(RecursiveDir)%(Filename)%(Extension)</PackagePath>-->
-<!--            </TfmSpecificPackageFile>-->
-<!--        </ItemGroup>-->
-<!--    </Target>-->
-
+    
 </Project>

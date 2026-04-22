@@ -3,7 +3,7 @@
   <PropertyGroup>
     <TargetFramework>$(DotnetVersion)</TargetFramework>
     <AssemblyName>Xilium.CefGlue</AssemblyName>
-    <PackageId>CefGlue.Core</PackageId>
+    <PackageId>$(CefGluePackageNamePrefix)Core</PackageId>
     <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
   </PropertyGroup>
 

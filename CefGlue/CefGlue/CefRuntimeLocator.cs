@@ -67,7 +67,7 @@ public static class CefRuntimeLocator
             }
 
             var parent = Directory.GetParent(searchDir);
-            if (parent == null) break;
+            if (parent == null || parent.Name.EndsWith(".app", StringComparison.OrdinalIgnoreCase)) break;
             searchDir = parent.FullName;
         }
 

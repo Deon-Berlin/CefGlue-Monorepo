@@ -31,8 +31,4 @@
     <PropertyGroup Condition="'$(RuntimeIdentifier)' != ''">
         <CefGlueTargetPlatform>$(RuntimeIdentifier)</CefGlueTargetPlatform>
     </PropertyGroup>
-
-    <ItemGroup Condition="'$(CefGlueTargetPlatform)' != ''">
-        <CefGlueBrowserProcessFiles Include="$(MSBuildThisFileDirectory)..\bin\$(CefGlueTargetPlatform)\*" />
-    </ItemGroup>
 </Project>

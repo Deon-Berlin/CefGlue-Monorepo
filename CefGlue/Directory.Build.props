@@ -8,12 +8,15 @@
         <LangVersion>latest</LangVersion>
         <AvaloniaVersion>11.0.9</AvaloniaVersion>
         <CefRedistVersion>$(CefVersion)</CefRedistVersion>
+        <CefUseCustomSubProcess>true</CefUseCustomSubProcess>
+        <CefGluePackageNameSuffix>Next.</CefGluePackageNameSuffix>
+        <CefGluePackageNamePrefix>CefGlue.$(CefGluePackageNameSuffix)</CefGluePackageNamePrefix>
     </PropertyGroup>
-
+    
     <PropertyGroup>
         <PackageOutputPath>$(MSBuildProjectDirectory)\..\Nuget\output</PackageOutputPath>
         <VersionPrefix>$(CefGlueVersion)</VersionPrefix>
-        <Authors>XiliumHQ,OutSystems</Authors>
+        <Authors>XiliumHQ,OutSystems,DEON</Authors>
         <Product>CefGlue</Product>
         <AssemblyTitle>CefGlue</AssemblyTitle>
         <Description>CefGlue is a .NET binding for The Chromium Embedded Framework (CEF) by Marshall
@@ -29,7 +32,6 @@
         <RepositoryUrl>https://github.com/Deon-Berlin/CefGlue-Monorepo</RepositoryUrl>
         <RepositoryType>git</RepositoryType>
         <NoWarn>$(NoWarn);NU5100;NU5118;CS1591;NU1507</NoWarn>
-<!--        <AddSyntheticProjectReferencesForSolutionDependencies>false</AddSyntheticProjectReferencesForSolutionDependencies>-->
     </PropertyGroup>
 
     <!-- Generate documentation in Release builds. -->

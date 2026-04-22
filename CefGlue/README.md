@@ -1,16 +1,20 @@
 # CefGlue
 .NET binding for The Chromium Embedded Framework (CEF). 
 
-CefGlue lets you embed Chromium in .NET apps. It is a .NET wrapper control around the Chromium Embedded Framework ([CEF](https://bitbucket.org/chromiumembedded/cef/src/master/)). 
+CefGlue lets you embed Chromium in .NET apps. It is a .NET wrapper control around the Chromium Embedded Framework ([CEF](https://github.com/chromiumembedded/cef)). 
 It can be used from C# or any other CLR language and provides both Avalonia and WPF web browser control implementations.
+Up from version 145 there are no more platform-specific packages. All packages are AnyCPU as there is no SubProcess binary package anymore.
+The common approach for subProcess is to use the same binary as the main process. This is done by setting the `BrowserSubprocessPath = CefSubProcess.GetSubProcessPath()` 
+to the same path as the main process executable and put `CefSubProcess.Run(args, true);` as first call in your main method.
+Platform-specific native packages will be consumed depending on the target platform and published with the executable project.
 
 Here's a table for supported architectures, frameworks and operating systems:
 
-| OS      | x64 | ARM64 | WPF | Avalonia |
-|---------|-----|-------|-----|----------|
-| Windows | ✔️  | ✔️    | ✔️  | ✔️      |
-| macOS   | ✔️  | ✔️    | ❌  | ✔️      |
-| Linux   | ✔️  | 🔘    | ❌  | ✔️      |
+| OS      | x64 | ARM64 | WPF | Avalonia | Avalonia XPF |
+|---------|-----|-------|-----|----------|--------------|
+| Windows | ✔️  | ✔️    | ✔️  | ✔️      | ✔️           |
+| macOS   | ✔️  | ✔️    | ❌  | ✔️      | ✔️           |
+| Linux   | ✔️  | 🔘    | ❌  | ✔️      | ✔️           |
 
 ✔️ Supported
 ❌ Not supported

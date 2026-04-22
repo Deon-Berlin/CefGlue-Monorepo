@@ -20,8 +20,7 @@ if [ ! -d "$BASE" ]; then
     mkdir "$BASE"
 fi
 
-TMP="$BASE/tmp-$1"
-OUTPUT="../package-$1"
+TMP="${BASE}/tmp-$1-$CEF_VERSION"
 
 if [ "$1" == "osx-x64" ]; then
     ARCH="macosx64";
@@ -33,33 +32,31 @@ if [ ! -d "$TMP" ]; then
     mkdir "$TMP"
 fi
 
-cd "$TMP"
-
-rm -rf "$OUTPUT"
-mkdir "$OUTPUT"
-mkdir "$OUTPUT/CEF"
-mkdir "$OUTPUT/CEF/Resources"
-mkdir "$OUTPUT/CEF/Resources/en.lproj"
-mkdir "$OUTPUT/CEF/Resources/de.lproj"
-
-CEFZIP="cef-${CEF_VERSION}.tar.bz2"
-CEFBINARIES="cef_binaries-${CEF_VERSION}"
+CEFZIP="${TMP}/cef-${CEF_VERSION}.tar.bz2"
+CEFBINARIES="${TMP}/cef_binaries-${CEF_VERSION}"
 
 if [ ! -f "$CEFZIP" ]; then
-    echo "downloading cef binaries"
-    curl -o "$CEFZIP" "https://cef-builds.spotifycdn.com/cef_binary_${CEF_BUILD_VERSION//+/%2B}_${ARCH}_minimal.tar.bz2"
+    echo "Downloading CEF binaries v${CEF_VERSION}-${ARCH}"
+    curl -o "$CEFZIP" "https://cef-builds.spotifycdn.com/cef_binary_${CEF_BUILD_VERSION//+/%2B}_${ARCH}_client.tar.bz2"
+else
+    echo "CEF binaries v${CEF_VERSION}-${ARCH} already downloaded"
 fi
 
 if [ ! -d "$CEFBINARIES" ]; then
-    echo "unzipping cef binaries"
+    echo "Extracting CEF binaries v${CEF_VERSION}-${ARCH}"
     mkdir "$CEFBINARIES"
-    tar -jxvf "$CEFZIP" -C "./$CEFBINARIES"
+    tar -jxvf "$CEFZIP" -C "$CEFBINARIES"
+else 
+    echo "CEF binaries v${CEF_VERSION}-${ARCH} already extracted"
 fi
 
-CEFFRAMEWORK_DIR="$(find $CEFBINARIES -name "Release")/Chromium Embedded Framework.framework"
+OUTPUT="${BASE}/package-$1-$CEF_VERSION"
 
-cp "$CEFFRAMEWORK_DIR/Chromium Embedded Framework" "$OUTPUT/CEF/libcef.dylib"
-cp "$CEFFRAMEWORK_DIR/Libraries/"* "$OUTPUT/CEF/"
-cp "$CEFFRAMEWORK_DIR/Resources/"* "$OUTPUT/CEF/Resources/"
-cp "$CEFFRAMEWORK_DIR/Resources/en.lproj/"* "$OUTPUT/CEF/Resources/en.lproj/"
-cp "$CEFFRAMEWORK_DIR/Resources/de.lproj/"* "$OUTPUT/CEF/Resources/de.lproj/"
+if [ ! -d "$OUTPUT" ]; then
+    mkdir "$OUTPUT"
+fi
+
+CEFFRAMEWORK_DIR="$(find ${CEFBINARIES} -name "Release")/cefclient.app/Contents/Frameworks/"
+
+echo "Copying Chromium Embedded Framework..."
+rsync -a --delete "${CEFFRAMEWORK_DIR}" "${OUTPUT}/CEF/"

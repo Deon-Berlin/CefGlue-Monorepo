@@ -13,6 +13,15 @@ namespace Xilium.CefGlue.WPF
     /// </summary>
     public class WpfCefBrowser : BaseCefBrowser
     {
+        static WpfCefBrowser()
+        {
+            // this will support macOS when running with Avalonia XPF
+            if (CefRuntime.Platform == CefRuntimePlatform.MacOS && !CefRuntimeLoader.IsLoaded)
+            {
+                CefRuntimeLoader.Load(BrowserProcessHandlerFactory.Current);
+            }
+        }
+        
         public WpfCefBrowser() : this(null, null) { }
 
         public WpfCefBrowser(Func<CefRequestContext> cefRequestContextFactory, BrowserProcessHandler browserProcessHandler = null)

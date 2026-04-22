@@ -10,7 +10,7 @@
     <ApplicationManifest>app.manifest</ApplicationManifest>
     <IsPackable>false</IsPackable>
   </PropertyGroup>
-
+    
   <PropertyGroup Condition="'$(Configuration)'=='Debug_WindowlessRender'">
     <DefineConstants>$(DefineConstants);WINDOWLESS</DefineConstants>
   </PropertyGroup>
@@ -28,7 +28,17 @@
     <NSPrincipalClass>NSApplication</NSPrincipalClass>
     <NSHighResolutionCapable>true</NSHighResolutionCapable>
   </PropertyGroup>
-  <Import Project="$(ProjectDir)..\CefGlue.CopyLocal.props" />
+    
+    <PropertyGroup Condition="$(TargetFramework.EndsWith('-macos'))">
+        <ApplicationId>$(CFBundleIdentifier)</ApplicationId>
+        <MacOSMinimumSystemVersion>15.0</MacOSMinimumSystemVersion>
+        <SupportedOSPlatformVersion>15.0</SupportedOSPlatformVersion>
+        <TargetPlatformVersion>26.1</TargetPlatformVersion>
+        <RuntimeIdentifier>osx-arm64</RuntimeIdentifier>
+<!--        <CefBundleEntitlementsFile>$(MSBuildThisFileDirectory)cef.entitlements</CefBundleEntitlementsFile>-->
+    </PropertyGroup>
+    
+  <Import Project="$(ProjectDir)..\CefGlue.Packages.props" />
 
   <ItemGroup>
     <PackageReference Include="Dotnet.Bundle" />
@@ -45,6 +55,39 @@
     <ProjectReference Include="..\CefGlue.Common.Shared\CefGlue.Common.Shared.csproj" />
   </ItemGroup>
 
-  <Import Project="$(ProjectDir)..\CefGlue.Common\build\CefGlue.Common.targets" />
+  <Import Project="$(ProjectDir)..\CefGlue.Common\build\CefGlue.Common.targets" Condition="'$(CefUseCustomSubProcess)' != 'true'" />
 
+
+<!--    <Target Name="_DeployCef" AfterTargets="_LinkNativeExecutable"-->
+<!--            Condition="'$(_AppBundlePath)' != '' AND $([MSBuild]::IsOSPlatform('OSX'))">-->
+<!--        <PropertyGroup>-->
+<!--            <_CefClientFrameworks>$(CefClientSampleDir)/Release/cefclient.app/Contents/Frameworks</_CefClientFrameworks>-->
+<!--            <_CefDestFrameworks>$(_AppBundlePath)Contents/Frameworks</_CefDestFrameworks>-->
+<!--        </PropertyGroup>-->
+
+<!--        <Message Importance="high" Text="Deploying Chromium Embedded Framework and helper apps to $(_CefDestFrameworks)" />-->
+
+<!--        <Exec Command="bash &quot;$(MSBuildThisFileDirectory)deploy-cef-frameworks.sh&quot; \-->
+<!--          &quot;$(_CefClientFrameworks)&quot; \-->
+<!--          &quot;$(_CefDestFrameworks)&quot; \-->
+<!--          &quot;$(CFBundleName)&quot; \-->
+<!--          &quot;$(CFBundleIdentifier)&quot; \-->
+<!--          &quot;$(CefRedistVersion)&quot; \-->
+<!--          &quot;$(CefBundleCodesignKey)&quot; \-->
+<!--          &quot;$(CefBundleEntitlementsFile)&quot;" />-->
+<!--    </Target>-->
+
+    <Target Name="ResignBundleAfterCefCopy"
+            
+            Condition="'$(_AppBundlePath)' != '' AND $([MSBuild]::IsOSPlatform('OSX'))">
+        <Message Importance="high" Text="Re-signing bundle with identity: $(CefBundleCodesignKey)" />
+        <!-- Sign all CEF dylibs individually first; -deep does not re-sign flat dylibs in MonoBundle -->
+        <Exec Condition="'$(CefBundleCodesignKey)' != '-'"
+              Command="find &quot;$(_AppBundlePath)Contents/MonoBundle&quot; -name '*.dylib' -exec codesign --force --sign &quot;$(CefBundleCodesignKey)&quot; {} \;" />
+        <!-- Adhoc signing (-) does not support -options runtime; Developer ID requires it for SecCodeCopySelf on macOS 15 -->
+        <Exec Condition="'$(CefBundleCodesignKey)' == '-' OR '$(CefBundleEntitlementsFile)' == ''"
+              Command="codesign --force --sign &quot;$(CefBundleCodesignKey)&quot; &quot;$(_AppBundlePath)&quot;" />
+        <Exec Condition="'$(CefBundleCodesignKey)' != '-' AND '$(CefBundleEntitlementsFile)' != ''"
+              Command="codesign --force --sign &quot;$(CefBundleCodesignKey)&quot; --options runtime --entitlements &quot;$(CefBundleEntitlementsFile)&quot; &quot;$(_AppBundlePath)&quot;" />
+    </Target>
 </Project>
