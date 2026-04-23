@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="utf-8"?>
+﻿<?xml version="1.0" encoding="utf-8"?>
 <Project>
     <!--
         RID-based native package references.
@@ -19,9 +19,9 @@
 
     <!-- Windows -->
     <ItemGroup Condition="$(CefGlueEffectiveRID.StartsWith('win'))">
-        <PackageReference PrivateAssets="runtime;native" Include="chromiumembeddedframework.runtime.win-x64" />
-        <PackageReference PrivateAssets="runtime;native" Include="chromiumembeddedframework.runtime.win-arm64" />
-        <PackageReference PrivateAssets="runtime;native" Include="chromiumembeddedframework.runtime" />
+        <PackageReference PrivateAssets="runtime;native" ExcludeAssets="runtime;native" Include="chromiumembeddedframework.runtime.win-x64" />
+        <PackageReference PrivateAssets="runtime;native" ExcludeAssets="runtime;native" Include="chromiumembeddedframework.runtime.win-arm64" />
+        <PackageReference PrivateAssets="runtime;native" ExcludeAssets="runtime;native" Include="chromiumembeddedframework.runtime" />
     </ItemGroup>
 
     <!-- Linux -->

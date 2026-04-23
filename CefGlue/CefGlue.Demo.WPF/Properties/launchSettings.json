@@ -1,0 +1,11 @@
+{
+  "profiles": {
+    "CefGlue.Demo.WPF": {
+      "commandName": "Project"
+    },
+    "CefGlue.Demo.WPF OSR": {
+      "commandName": "Project",
+      "commandLineArgs": "-osr"
+    }
+  }
+}

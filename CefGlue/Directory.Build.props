@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="utf-8"?>
+﻿<?xml version="1.0" encoding="utf-8"?>
 <Project>
     <!-- Import central CEF version configuration -->
     <Import Project="$(MSBuildThisFileDirectory)\..\CefVersion.props" />
@@ -6,7 +6,7 @@
     <PropertyGroup>
         <DotnetVersion>net10.0</DotnetVersion>
         <LangVersion>latest</LangVersion>
-        <AvaloniaVersion>11.0.9</AvaloniaVersion>
+        <AvaloniaVersion>11.3.14</AvaloniaVersion>
         <CefRedistVersion>$(CefVersion)</CefRedistVersion>
         <CefUseCustomSubProcess>true</CefUseCustomSubProcess>
         <CefGluePackageNameSuffix>Next.</CefGluePackageNameSuffix>

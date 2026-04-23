@@ -1,0 +1,11 @@
+﻿{
+  "profiles": {
+    "CefGlue.Demo.Avalonia": {
+      "commandName": "Project"
+    },
+    "CefGlue.Demo.Avalonia OSR": {
+      "commandName": "Project",
+      "commandLineArgs": "-osr"
+    }
+  }
+}

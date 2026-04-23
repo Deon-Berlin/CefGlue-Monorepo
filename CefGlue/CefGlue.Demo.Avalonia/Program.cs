@@ -1,5 +1,6 @@
-using System;
+﻿using System;
 using System.IO;
+using System.Linq;
 using Avalonia;
 using Xilium.CefGlue.BrowserProcess;
 using Xilium.CefGlue.Common;
@@ -9,13 +10,15 @@ namespace Xilium.CefGlue.Demo.Avalonia
 {
     class Program
     {
+        public static bool IsOSR { get; private set; }
 
         static int Main(string[] args)
         {
 #if !MACOS
             CefSubProcess.Run(args, true);
 #endif
-            
+            IsOSR = args.Any(x => x == "-osr");
+
             // generate a unique cache path to avoid problems when launching more than one process
             // https://www.magpcss.org/ceforum/viewtopic.php?f=6&t=19665
             var cachePath = Path.Combine(Path.GetTempPath(), "CefGlue_" + Guid.NewGuid().ToString().Replace("-", null));
@@ -28,20 +31,19 @@ namespace Xilium.CefGlue.Demo.Avalonia
             AppBuilder.Configure<App>()
                 .UsePlatformDetect()
                 .With(new Win32PlatformOptions())
-                .AfterSetup(_ => CefRuntimeLoader.Initialize(new CefSettings {
+                .AfterSetup(_ => CefRuntimeLoader.Initialize(new CefSettings
+                    {
                         RootCachePath = cachePath,
                         LogSeverity = CefLogSeverity.Verbose,
                         LogFile = Path.Combine(logPath, "cef_avalonia_debug.log"),
-#if !MACOS                         
-                        BrowserSubprocessPath = CefSubProcess.GetSubProcessPath(),
-#endif                        
+                        WindowlessRenderingEnabled = IsOSR,
+#if !MACOS
+                        //BrowserSubprocessPath = CefSubProcess.GetSubProcessPath(),
+#endif
                     },
-                    customSchemes: [
-                        new CustomScheme
-                        {
-                            SchemeName = "test",
-                            SchemeHandlerFactory = new CustomSchemeHandler()
-                        }
+                    customSchemes:
+                    [
+                        new CustomScheme { SchemeName = "test", SchemeHandlerFactory = new CustomSchemeHandler() }
                     ]))
                 .StartWithClassicDesktopLifetime(args);
                       

@@ -1,6 +1,7 @@
-using System;
+﻿using System;
 using Avalonia;
 using Avalonia.Controls;
+using Avalonia.Controls.Shapes;
 using Avalonia.Interactivity;
 using Avalonia.Markup.Xaml;
 using Avalonia.Threading;
@@ -128,6 +129,22 @@ namespace Xilium.CefGlue.Demo.Avalonia
         {
             var snapshotWindow = new SnapshotWindow();
             snapshotWindow.Show();
+        }
+
+        private void OnToggleOverlayNativeMenuItemClick(object sender, EventArgs e)
+        {
+            if (this.FindControl<Ellipse>("overlay") is { } overlay)
+            {
+                overlay.IsVisible = !overlay.IsVisible;
+            }
+        }
+
+        private void OnToggleOverlayMenuItemClick(object sender, RoutedEventArgs e)
+        {
+            if (this.FindControl<Ellipse>("overlay") is { } overlay)
+            {
+                overlay.IsVisible = !overlay.IsVisible;
+            }
         }
     }
 }

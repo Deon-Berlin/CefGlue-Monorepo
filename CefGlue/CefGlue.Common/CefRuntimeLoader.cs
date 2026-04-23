@@ -1,9 +1,6 @@
 ﻿using System;
-using System.Linq;
 using System.Collections.Generic;
 using System.IO;
-using System.Diagnostics;
-using System.Reflection;
 using Xilium.CefGlue.Common.Handlers;
 using Xilium.CefGlue.Common.Shared;
 
@@ -11,8 +8,6 @@ namespace Xilium.CefGlue.Common
 {
     public static class CefRuntimeLoader
     {
-        private const string DefaultBrowserProcessDirectory = "CefGlueBrowserProcess";
-
         private static Action<BrowserProcessHandler> _delayedInitialization;
 
         public static void Initialize(CefSettings settings = null, KeyValuePair<string, string>[] flags = null, CustomScheme[] customSchemes = null)
@@ -37,16 +32,6 @@ namespace Xilium.CefGlue.Common
             {
                 if (!File.Exists(settings.BrowserSubprocessPath))
                     throw new FileNotFoundException($"Specified BrowserSubprocessPath does not exist: {settings.BrowserSubprocessPath}");
-            }
-            else if (CefRuntime.Platform != CefRuntimePlatform.MacOS)
-            {
-                var probingPaths = GetSubProcessPaths(basePath).ToList();
-                var subProcessPath = probingPaths.FirstOrDefault(File.Exists);
-                if (subProcessPath == null)
-                  throw new FileNotFoundException($"Unable to find SubProcess. Probed locations: {string.Join(Environment.NewLine, probingPaths)}");
-
-                settings.BrowserSubprocessPath = subProcessPath;
-                Console.WriteLine($"[CefRuntimeLoader] Using subprocess: {subProcessPath}");
             }
 
             switch (CefRuntime.Platform)
@@ -114,21 +99,6 @@ namespace Xilium.CefGlue.Common
                     CefRuntime.RegisterSchemeHandlerFactory(scheme.SchemeName, scheme.DomainName, scheme.SchemeHandlerFactory);
                 }
             }
-        }
-
-        private static IEnumerable<string> GetSubProcessPaths(string baseDirectory)
-        {
-            yield return Path.Combine(baseDirectory, DefaultBrowserProcessDirectory, BrowserProcessFileName);
-            yield return Path.Combine(baseDirectory, BrowserProcessFileName);
-
-            baseDirectory = Path.Combine(Path.GetDirectoryName(baseDirectory) ?? "", "CEF");
-            yield return Path.Combine(baseDirectory, DefaultBrowserProcessDirectory, BrowserProcessFileName);
-            yield return Path.Combine(baseDirectory, BrowserProcessFileName);
-
-            // The executing DLL might not be in the current domain directory (plugins scenario)
-            baseDirectory = Path.GetDirectoryName(Assembly.GetExecutingAssembly().Location) ?? "";
-            yield return Path.Combine(baseDirectory, DefaultBrowserProcessDirectory, BrowserProcessFileName);
-            yield return Path.Combine(baseDirectory, BrowserProcessFileName);
         }
 
         internal static void Load(BrowserProcessHandler browserProcessHandler = null)

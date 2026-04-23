@@ -1,29 +1,30 @@
 ﻿<Project Sdk="Microsoft.NET.Sdk">
 
-    <PropertyGroup>
-        <OutputType>WinExe</OutputType>
-        <TargetFramework>$(DotnetVersion)-windows</TargetFramework>
-        <AssemblyName>Xilium.CefGlue.Demo.WPF</AssemblyName>
-        <RootNamespace>Xilium.CefGlue.Demo.WPF</RootNamespace>
-        <UseWPF>true</UseWPF>
-        <StartupObject>Xilium.CefGlue.Demo.WPF.Program</StartupObject>
-        <EnableWindowsTargeting>true</EnableWindowsTargeting>
-        <IsPackable>false</IsPackable>
-    </PropertyGroup>
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>$(DotnetVersion)-windows</TargetFramework>
+    <AssemblyName>Xilium.CefGlue.Demo.WPF</AssemblyName>
+    <RootNamespace>Xilium.CefGlue.Demo.WPF</RootNamespace>
+    <UseWPF>true</UseWPF>
+    <StartupObject>Xilium.CefGlue.Demo.WPF.Program</StartupObject>
+    <EnableWindowsTargeting>true</EnableWindowsTargeting>
+    <IsPackable>false</IsPackable>
+  </PropertyGroup>
 
-    <PropertyGroup Condition="'$(Configuration)' == 'Debug_WindowlessRender'">
-      <DebugType />
-      <DefineConstants>$(DefineConstants);WINDOWLESS</DefineConstants>
-    </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)' == 'Debug_WindowlessRender'">
+    <DebugType />
+    <DefineConstants>$(DefineConstants);WINDOWLESS</DefineConstants>
+  </PropertyGroup>
 
-    <Import Project="$(ProjectDir)..\CefGlue.Packages.props" />
+  <Import Project="$(ProjectDir)..\CefGlue.Packages.props" />
 
-    <ItemGroup>
-        <ProjectReference Include="..\CefGlue.WPF\CefGlue.WPF.csproj" />
-        <ProjectReference Include="..\CefGlue\CefGlue.csproj" />
-        <ProjectReference Include="..\CefGlue.Common\CefGlue.Common.csproj" />
-        <ProjectReference Include="..\CefGlue.Common.Shared\CefGlue.Common.Shared.csproj" />
-    </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\CefGlue.WPF\CefGlue.WPF.csproj" />
+    <ProjectReference Include="..\CefGlue\CefGlue.csproj" />
+    <ProjectReference Include="..\CefGlue.Common\CefGlue.Common.csproj" />
+    <ProjectReference Include="..\CefGlue.Common.Shared\CefGlue.Common.Shared.csproj" />
+  </ItemGroup>
 
-    <Import Project="$(ProjectDir)..\CefGlue.Common\build\CefGlue.Common.targets" />
+  <Import Project="$(ProjectDir)..\CefGlue.Common\build\CefGlue.Common.targets" />
+
 </Project>
