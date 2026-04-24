@@ -1,7 +1,8 @@
-﻿using System;
+﻿using Avalonia;
+using System;
+using System.Collections.Generic;
 using System.IO;
 using System.Linq;
-using Avalonia;
 using Xilium.CefGlue.BrowserProcess;
 using Xilium.CefGlue.Common;
 using Xilium.CefGlue.Common.Shared;
@@ -14,6 +15,7 @@ namespace Xilium.CefGlue.Demo.Avalonia
 
         static int Main(string[] args)
         {
+            StackDebug.Log(args, "Avalonia");
 #if !MACOS
             CefSubProcess.Run(args, true);
 #endif
@@ -21,7 +23,7 @@ namespace Xilium.CefGlue.Demo.Avalonia
 
             // generate a unique cache path to avoid problems when launching more than one process
             // https://www.magpcss.org/ceforum/viewtopic.php?f=6&t=19665
-            var cachePath = Path.Combine(Path.GetTempPath(), "CefGlue_" + Guid.NewGuid().ToString().Replace("-", null));
+            var cachePath = Path.Combine(Path.GetTempPath(), "CefGlue", Environment.ProcessId.ToString());
             var logPath = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.Desktop), "logs");
             Directory.CreateDirectory(logPath);
             Console.WriteLine($"[Avalonia] CEF cache: {cachePath}");
@@ -38,9 +40,9 @@ namespace Xilium.CefGlue.Demo.Avalonia
                         LogFile = Path.Combine(logPath, "cef_avalonia_debug.log"),
                         WindowlessRenderingEnabled = IsOSR,
 #if !MACOS
-                        //BrowserSubprocessPath = CefSubProcess.GetSubProcessPath(),
+                    //BrowserSubprocessPath = CefSubProcess.GetSubProcessPath(),
 #endif
-                    },
+                },
                     customSchemes:
                     [
                         new CustomScheme { SchemeName = "test", SchemeHandlerFactory = new CustomSchemeHandler() }
@@ -54,16 +56,24 @@ namespace Xilium.CefGlue.Demo.Avalonia
         {
             CefRuntime.Shutdown(); // must shutdown cef to free cache files (so that cleanup is able to delete files)
 
-            try {
+            try
+            {
                 var dirInfo = new DirectoryInfo(cachePath);
-                if (dirInfo.Exists) {
+                if (dirInfo.Exists)
+                {
                     dirInfo.Delete(true);
+                    return;
                 }
-            } catch (UnauthorizedAccessException) {
-                // ignore
-            } catch (IOException) {
+            }
+            catch (UnauthorizedAccessException)
+            {
                 // ignore
             }
+            catch (IOException)
+            {
+                // ignore
+            }
+
         }
     }
 }

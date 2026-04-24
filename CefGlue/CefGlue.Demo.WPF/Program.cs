@@ -1,9 +1,9 @@
-﻿//#define LOG_STACK
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using Xilium.CefGlue.Common;
+using Xilium.CefGlue.Common.Shared;
 
 namespace Xilium.CefGlue.Demo.WPF
 {
@@ -14,12 +14,7 @@ namespace Xilium.CefGlue.Demo.WPF
         [STAThread]
         private static int Main(string[] args)
         {
-#if LOG_STACK
-            Directory.CreateDirectory(Path.Combine(
-                Environment.GetFolderPath(Environment.SpecialFolder.Desktop), "logs"));
-
-            WriteAllocatedStackSize($"Stack [{string.Join(",", args).Replace("--type=", "")}]");
-#endif
+            StackDebug.Log(args, "WPF");
 
             BrowserProcess.CefSubProcess.Run(args);
 
@@ -27,8 +22,8 @@ namespace Xilium.CefGlue.Demo.WPF
 
             // generate a unique cache path to avoid problems when launching more than one process
             // https://www.magpcss.org/ceforum/viewtopic.php?f=6&t=19665
-            var cachePath = Path.Combine(Path.GetTempPath(), "CefGlue_" + Guid.NewGuid().ToString().Replace("-", null));
-            var logPath = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.Desktop), "logs");
+            var cachePath = Path.Combine(Path.GetTempPath(), "CefGlue", Environment.ProcessId.ToString());
+            var logPath = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.Desktop), "logs"); 
             Directory.CreateDirectory(logPath);
             
             AppDomain.CurrentDomain.ProcessExit += delegate { Cleanup(cachePath); };
@@ -38,13 +33,11 @@ namespace Xilium.CefGlue.Demo.WPF
                 RootCachePath = cachePath,
                 LogSeverity = CefLogSeverity.Verbose,
                 LogFile = Path.Combine(logPath, "cef_debug.log"),
-                WindowlessRenderingEnabled = IsOSR // its recommended to leave this off (false), since its less performant and can cause more issues
+                WindowlessRenderingEnabled = IsOSR, // its recommended to leave this off (false), since its less performant and can cause more issues
             };
-            CefRuntimeLoader.Initialize(settings, [
-                new KeyValuePair<string, string>("js-flags", "--stack-size=4096"),
-                new KeyValuePair<string, string>("disable-gpu", "1"),
-                new KeyValuePair<string, string>("disable-gpu-compositing", "1"),
-                new KeyValuePair<string, string>("no-sandbox", "1")
+            CefRuntimeLoader.Initialize(settings, customSchemes:
+            [
+                new CustomScheme { SchemeName = "test", SchemeHandlerFactory = new CustomSchemeHandler() }
             ]);
 
             var app = new App();
@@ -69,21 +62,13 @@ namespace Xilium.CefGlue.Demo.WPF
                 // ignore
             }
         }
+    }
 
-#if LOG_STACK
-        [DllImport("kernel32.dll")]
-        private static extern void GetCurrentThreadStackLimits(out nuint lowLimit, out nuint highLimit);
-
-        private static void WriteAllocatedStackSize(string header)
+    class CustomSchemeHandler : CefSchemeHandlerFactory
+    {
+        protected override CefResourceHandler Create(CefBrowser browser, CefFrame frame, string schemeName, CefRequest request)
         {
-            GetCurrentThreadStackLimits(out var low, out var high);
-            // Log to file so renderer subprocess output is also visible
-            var msg = $"{header,-25}: {((high - low) / 1024),6} KB  [pid={Environment.ProcessId}]";
-            System.Diagnostics.Debug.WriteLine(msg);
-            File.AppendAllText(
-                Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.Desktop), "logs", "stack.log"),
-                msg + Environment.NewLine);
+            throw new System.NotImplementedException();
         }
-#endif
     }
 }
