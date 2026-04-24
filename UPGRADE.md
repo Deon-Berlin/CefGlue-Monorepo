@@ -2,6 +2,44 @@
 
 This document describes the complete process for upgrading the CEF (Chromium Embedded Framework) version used in this repository.
 
+## Quick Upgrade (Automated)
+
+Use the provided upgrade scripts to automate Steps 2–6 of the manual process below.
+
+**Windows (PowerShell):**
+```powershell
+.\upgrade-cef.ps1 144.0.13+g9f739aa+chromium-144.0.7559.133
+```
+
+**Linux / macOS (bash):**
+```bash
+./upgrade-cef.sh 144.0.13+g9f739aa+chromium-144.0.7559.133
+```
+
+The scripts will:
+- Parse the version string into its components
+- Update `cef-version.json`
+- Update the default version in `.github/workflows/build-cef-packages.yml`
+- Download the CEF C API headers from cef-builds.spotifycdn.com
+- Regenerate the interop bindings via `cefglue_interop_gen.py`
+
+After the scripts complete, continue with the **manual steps** below:
+- [Step 5 — Handle API Breaking Changes](#step-5-handle-api-breaking-changes)
+- [Step 6 — Build CEF Redistribution Packages](#step-6-build-cef-redistribution-packages)
+- [Step 7 — Clean Up Old Build Artifacts](#step-7-clean-up-old-build-artifacts)
+- [Step 8 — Build and Test the Full Solution](#step-8-build-and-test-the-full-solution)
+- [Step 9 — Update Documentation](#step-9-update-documentation)
+
+### Script Options
+
+| Option | PowerShell | Bash | Effect |
+|--------|-----------|------|--------|
+| Skip header download | `-SkipDownload` | `--skip-download` | Don't download CEF C API headers |
+| Skip interop regen | `-SkipInterop` | `--skip-interop` | Don't regenerate interop bindings |
+| Build after update | `-Build` | `--build` | Run `dotnet build` at the end |
+
+---
+
 ## Prerequisites
 
 - .NET 8.0 SDK
@@ -35,16 +73,18 @@ This file is consumed by:
 |----------|------------------------|
 | `CefGlue/Directory.Build.props` | Via `CefVersion.props` MSBuild import (regex parsing) |
 | `build-local-packages.ps1` | PowerShell `ConvertFrom-Json` |
-| `cef.redist.linux/cef.redist.linux/make_cefredist.sh` | `grep` + `sed` |
-| `cef.redist.osx/cef.redist.osx/make_cefredist.sh` | `grep` + `sed` |
-| `.github/workflows/build-cef-packages.yml` | Hardcoded env vars (must be updated manually) |
+| `runtime-packages/make_cefredist_linux.sh` | `grep` + `sed` |
+| `runtime-packages/make_cefredist_osx.sh` | `grep` + `sed` |
+| `.github/workflows/build-cef-packages.yml` | `cefbuildversion` workflow input (set when triggering manually) |
 
-## Step-by-Step Upgrade Process
+## Step-by-Step Upgrade Process (Manual / Full Reference)
+
+> **Note:** Steps 2–4 are automated by `upgrade-cef.ps1` / `upgrade-cef.sh` (see [Quick Upgrade](#quick-upgrade-automated) above).
 
 ### Step 1: Determine the New CEF Version
 
 1. Visit [https://cef-builds.spotifycdn.com/index.html](https://cef-builds.spotifycdn.com/index.html)
-2. Find the desired CEF release (e.g., "Current Stable Build")
+2. Find the desired CEF release (e.g., "Current Stable Build"). Be sure there is a package with the same version available for Windows [https://www.nuget.org/packages/chromiumembeddedframework.runtime](https://www.nuget.org/packages/chromiumembeddedframework.runtime).
 3. Note the full build version string, e.g.:
    ```
    144.0.13+g9f739aa+chromium-144.0.7559.133
@@ -72,30 +112,10 @@ Edit the file at the repository root:
 This single change propagates to:
 - `CefGlue/Directory.Build.props` (via `CefVersion.props` import)
 - `build-local-packages.ps1`
-- `cef.redist.linux/cef.redist.linux/make_cefredist.sh`
-- `cef.redist.osx/cef.redist.osx/make_cefredist.sh`
+- `runtime-packages/make_cefredist_linux.sh`
+- `runtime-packages/make_cefredist_osx.sh`
 
-### Step 3: Update GitHub Actions Workflow
-
-The GitHub Actions workflow at `.github/workflows/build-cef-packages.yml` has its own environment variables that must be updated manually:
-
-```yaml
-env:
-    CEF_VERSION: "<NEW_CEF_VERSION>"
-    CEF_BUILD_VERSION: "<FULL_BUILD_STRING>"
-```
-
-Also update branch references if applicable (e.g., `cef143` → `cef144`).
-
-### Step 4: Update `temp-pack.csproj` (if used)
-
-Update the version in `cef.redist.osx/cef.redist.osx/temp-pack.csproj`:
-
-```xml
-<NuspecProperties>id=osx.arm64;version=<NEW_CEF_VERSION></NuspecProperties>
-```
-
-### Step 5: Download New CEF C API Headers
+### Step 3: Download New CEF C API Headers
 
 The CefGlue interop layer is generated from CEF's C API headers. Download the new headers:
 
@@ -113,7 +133,7 @@ mkdir -p cef_extract && tar -jxf cef.tar.bz2 -C cef_extract
 cp -r cef_extract/*/include/* CefGlue/CefGlue.Interop.Gen/include/
 ```
 
-### Step 6: Regenerate Interop Bindings
+### Step 4: Regenerate Interop Bindings
 
 Run the interop generator to update the C# bindings from the new headers:
 
@@ -128,14 +148,14 @@ This updates:
 - `CefGlue/CefGlue/Enums/` — CEF enum definitions (if changed)
 - `CefGlue/CefGlue/Structs/` — CEF struct definitions (if changed)
 
-### Step 7: Handle API Breaking Changes
+### Step 5: Handle API Breaking Changes
 
 After regenerating interop bindings, the build may fail due to CEF API changes:
 
 1. **Build the solution** to identify compilation errors:
    ```bash
    cd CefGlue
-   dotnet build Xilium.CefGlue.sln -c Release -p:Platform=x64
+   dotnet build Xilium.CefGlue.slnx -c Release -p:Platform=x64
    ```
 
 2. **Review CEF release notes** for breaking changes:
@@ -150,81 +170,51 @@ After regenerating interop bindings, the build may fail due to CEF API changes:
    - `CefGlue/CefGlue.Avalonia/` — Avalonia-specific code
    - `CefGlue/CefGlue.WPF/` — WPF-specific code
 
-### Step 8: Build CEF Redistribution Packages
+### Step 6: Build CEF Redistribution Packages
 
 Build the platform-specific CEF binary NuGet packages:
 
-#### Option A: Using the build script (recommended)
+#### Option A: Using the GitHub Actions workflow (recommended)
+
+Trigger the workflow manually from the Actions tab, providing the full CEF build version string as the `cefbuildversion` input. The workflow builds packages for all platforms (Linux x64, Linux ARM64, macOS x64, macOS ARM64) and uploads them as artifacts.
+
+#### Option B: Building locally
 
 ```bash
-# PowerShell (works on Windows, macOS, Linux with PowerShell Core)
-./build-local-packages.ps1
-```
+# Linux x64
+cd runtime-packages
+dotnet pack runtime-packages.csproj --runtime linux-x64 /p:CefBuildVersion=<FULL_BUILD_STRING>
 
-#### Option B: Manual build
+# Linux ARM64
+dotnet pack runtime-packages.csproj --runtime linux-arm64 /p:CefBuildVersion=<FULL_BUILD_STRING>
 
-**Linux packages:**
-```bash
-cd cef.redist.linux/cef.redist.linux
+# macOS x64
+dotnet pack runtime-packages.csproj --runtime osx-x64 /p:CefBuildVersion=<FULL_BUILD_STRING>
 
-# Build x64
-./make_cefredist.sh linux64
-
-# Build ARM64
-./make_cefredist.sh linuxarm64
-```
-
-**macOS packages:**
-```bash
-cd cef.redist.osx/cef.redist.osx
-
-# Build x64
-./make_cefredist.sh osx64
-
-# Build ARM64
-./make_cefredist.sh osx.arm64
-```
-
-**Pack NuGet packages:**
-```bash
-# Linux
-nuget.exe pack cef.redist.linux.nuspec -Properties "version=<CEF_VERSION>;id=linux64"
-nuget.exe pack cef.redist.linux.nuspec -Properties "version=<CEF_VERSION>;id=linuxarm64"
-
-# macOS
-nuget.exe pack cef.redist.osx.nuspec -Properties "version=<CEF_VERSION>;id=osx64"
-nuget.exe pack cef.redist.osx.nuspec -Properties "version=<CEF_VERSION>;id=osx.arm64"
+# macOS ARM64
+dotnet pack runtime-packages.csproj --runtime osx-arm64 /p:CefBuildVersion=<FULL_BUILD_STRING>
 ```
 
 Packages are output to the `LocalPackages/` directory, which is configured as a NuGet source in `CefGlue/Nuget.config`.
 
-### Step 9: Clean Up Old Build Artifacts
+### Step 7: Clean Up Old Build Artifacts
 
-Remove cached downloads and extracted binaries from previous versions:
+Remove any stale NuGet packages from a previous version:
 
 ```bash
-# Linux packages
-rm -rf cef.redist.linux/cef.redist.linux/tmp-*
-rm -rf cef.redist.linux/cef.redist.linux/package-*
-
-# macOS packages
-rm -rf cef.redist.osx/cef.redist.osx/tmp-*
-rm -rf cef.redist.osx/cef.redist.osx/package-*
-
-# Old NuGet packages
-rm -f LocalPackages/cef.redist.*.nupkg
+rm -f LocalPackages/cef.runtime.*.nupkg
 ```
 
-### Step 10: Build and Test the Full Solution
+### Step 8: Build and Test the Full Solution
 
 ```bash
 cd CefGlue
 
 # Restore packages (picks up new CEF redist packages from LocalPackages)
-dotnet restore Xilium.CefGlue.sln -p:Platform=x64
+dotnet restore Xilium.CefGlue.slnx -p:Platform=x64
 
 # Build
-dotnet build Xilium.CefGlue.sln -c Release -p:Platform=x64
+dotnet build Xilium.CefGlue.slnx -c Release -p:Platform=x64
 
 # Run tests
 dotnet test CefGlue.Tests/CefGlue.Tests.csproj -c Release -p:Platform=x64
@@ -233,7 +223,7 @@ dotnet test CefGlue.Tests/CefGlue.Tests.csproj -c Release -p:Platform=x64
 dotnet run --project CefGlue.Demo.Avalonia -c Release -p:Platform=x64
 ```
 
-### Step 11: Update Documentation
+### Step 9: Update Documentation
 
 1. Update `README.md`:
    - Title and description with new CEF version
@@ -262,15 +252,14 @@ The version numbers follow this pattern:
 | File | What changes | Auto/Manual |
 |------|-------------|-------------|
 | `cef-version.json` | All version numbers | **Manual** (single source of truth) |
-| `.github/workflows/build-cef-packages.yml` | `CEF_VERSION` and `CEF_BUILD_VERSION` env vars, branch names | **Manual** |
-| `cef.redist.osx/cef.redist.osx/temp-pack.csproj` | NuspecProperties version | **Manual** |
+| `.github/workflows/build-cef-packages.yml` | `cefbuildversion` workflow input default | **Manual** (set at trigger time or update default) |
 | `CefGlue/Directory.Build.props` | Version properties | **Auto** (reads from `cef-version.json` via `CefVersion.props`) |
-| `cef.redist.linux/cef.redist.linux/make_cefredist.sh` | Download URL | **Auto** (reads from `cef-version.json`) |
-| `cef.redist.osx/cef.redist.osx/make_cefredist.sh` | Download URL | **Auto** (reads from `cef-version.json`) |
+| `runtime-packages/make_cefredist_linux.sh` | Download URL | **Auto** (reads from `cef-version.json`) |
+| `runtime-packages/make_cefredist_osx.sh` | Download URL | **Auto** (reads from `cef-version.json`) |
 | `build-local-packages.ps1` | `$CefVersion` variable | **Auto** (reads from `cef-version.json`) |
-| `CefGlue/CefGlue/Interop/version.g.cs` | CEF version constants, API hashes | **Auto** (regenerated by `make_interop.py`) |
+| `CefGlue/CefGlue/Interop/version.g.cs` | CEF version constants, API hashes | **Auto** (regenerated by `cefglue_interop_gen.py`) |
 | `CefGlue/CefGlue.Interop.Gen/include/` | CEF C API headers | **Manual** (download from CEF builds) |
-| `CefGlue/CefGlue/Classes.g/` | Generated interop classes | **Auto** (regenerated by `make_interop.py`) |
+| `CefGlue/CefGlue/Classes.g/` | Generated interop classes | **Auto** (regenerated by `cefglue_interop_gen.py`) |
 | `README.md` | Version references, release notes | **Manual** |
 
 ## Troubleshooting

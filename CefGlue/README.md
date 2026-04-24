@@ -12,9 +12,9 @@ Here's a table for supported architectures, frameworks and operating systems:
 
 | OS      | x64 | ARM64 | WPF | Avalonia | Avalonia XPF |
 |---------|-----|-------|-----|----------|--------------|
-| Windows | ✔️  | ✔️    | ✔️  | ✔️      | ✔️           |
-| macOS   | ✔️  | ✔️    | ❌  | ✔️      | ✔️           |
-| Linux   | ✔️  | 🔘    | ❌  | ✔️      | ✔️           |
+| Windows | ✔️  | ✔️    | ✔️  | ✔️      | ✔️          |
+| macOS   | ✔️  | ✔️    | ❌  | ✔️      | ✔️          |
+| Linux   | ✔️  | 🔘    | ❌  | ✔️      | ✔️          |
 
 ✔️ Supported
 ❌ Not supported

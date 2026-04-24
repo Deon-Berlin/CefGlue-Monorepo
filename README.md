@@ -1,6 +1,6 @@
-# CefGlue - CEF 144.0.13 Fork
+# CefGlue - CEF 146.0.10 Fork
 
-This repository contains a fork of [CefGlue](https://github.com/OutSystems/CefGlue) updated to **CEF version 144.0.13** (Chromium 144.0.7559.133), along with the necessary CEF redistribution packages for Linux and macOS.
+This repository contains a fork of [CefGlue](https://github.com/OutSystems/CefGlue) updated to **CEF version 146.0.10** (Chromium 146.0.7680.179), along with the necessary CEF redistribution packages for Linux and macOS.
 
 ## Overview
 
@@ -8,12 +8,12 @@ CefGlue is a .NET binding for The Chromium Embedded Framework (CEF). It allows y
 
 ### Why This Fork?
 
-At the time of this fork, the official NuGet packages for the following CEF redistributables were not yet available for version 144.0.13:
+At the time of this fork, the official NuGet packages for the following CEF redistributables were not yet available for version 146.0.10:
 
-- `cef.redist.linux64`
-- `cef.redist.linuxarm64`
-- `cef.redist.osx64`
-- `cef.redist.osx.arm64`
+- `cef.runtime.linux-x64`
+- `cef.runtime.linux-arm64`
+- `cef.runtime.osx-x64`
+- `cef.runtime.osx-arm64`
 
 To work around this, the source repositories for these packages have been included directly in this workspace, allowing you to build the NuGet packages locally if needed.
 
@@ -34,36 +34,35 @@ To work around this, the source repositories for these packages have been includ
 │   ├── CefGlue.Tests/          # Unit tests
 │   └── Nuget/                  # NuGet packaging configuration
 │
-├── cef.redist.linux/           # Linux CEF redistribution package source
-│   └── cef.redist.linux/
-│       ├── make_cefredist.sh   # Script to download and package CEF binaries
-│       ├── cef.redist.linux.nuspec
-│       └── build/              # MSBuild props files
+├── runtime-packages/           # CEF redistribution NuGet packages (all RIDs, single project)
+│   ├── runtime-packages.csproj # SDK-style project; build with `dotnet pack --runtime <rid>`
+│   ├── make_cefredist_linux.sh # Downloads & stages CEF binaries for Linux
+│   ├── make_cefredist_osx.sh   # Downloads & stages CEF binaries for macOS
+│   ├── make_cefredist.ps1      # Windows wrapper that calls the appropriate sh script via WSL
+│   ├── cef.runtime.<rid>.props # MSBuild props injected into consuming projects
+│   ├── deploy-cef-framework.sh # macOS post-install helper
+│   └── redist/                 # Staged CEF binaries (generated, git-ignored)
 │
-└── cef.redist.osx/             # macOS CEF redistribution package source
-    └── cef.redist.osx/
-        ├── make_cefredist.sh   # Script to download and package CEF binaries
-        ├── cef.redist.osx.nuspec
-        └── build/              # MSBuild props files
+└── LocalPackages/              # Output folder for locally built NuGet packages
 ```
 
 ## Version Information
 
 | Component | Version |
 |-----------|---------|
-| CEF | 144.0.13 |
-| Chromium | 144.0.7559.133 |
-| CefGlue | 144.7559.133 |
-| Target Framework | .NET 8.0 |
-| Avalonia | 11.0.9 |
+| CEF | 146.0.10 |
+| Chromium | 146.0.7680.179 |
+| CefGlue | 146.7680.179 |
+| Target Framework | .NET 10.0 |
+| Avalonia | 11.3.14 |
 
 ## Supported Platforms
 
-| OS      | x64 | ARM64 | WPF | Avalonia |
-|---------|-----|-------|-----|----------|
-| Windows | ✔️  | ✔️    | ✔️  | ✔️      |
-| macOS   | ✔️  | ✔️    | ❌  | ✔️      |
-| Linux   | ✔️  | 🔘    | ❌  | ✔️      |
+| OS      | x64 | ARM64 | WPF | Avalonia | Avalonia XPF |
+|---------|-----|-------|-----|----------|--------------|
+| Windows | ✔️  | ✔️    | ✔️  | ✔️      | ✔️          |
+| macOS   | ✔️  | ✔️    | ❌  | ✔️      | ✔️          |
+| Linux   | ✔️  | 🔘    | ❌  | ✔️      | ✔️          |
 
 ✔️ Supported  
 ❌ Not supported  
@@ -73,19 +72,17 @@ To work around this, the source repositories for these packages have been includ
 
 ### Prerequisites
 
-- .NET 8.0 SDK
+- .NET 10.0 SDK
 - Visual Studio 2022 or VS Code with C# extension
 - For Linux/macOS CEF package building:
   - `curl` or `aria2c`
   - `tar` with bzip2 support
   - `strip` (binutils)
-  - `nuget.exe` (can use with Wine on Linux)
 
 ### Building the Solution
 
-1. Open `CefGlue/Xilium.CefGlue.sln` in Visual Studio or your preferred IDE
-2. Select the target platform (x64 or ARM64)
-3. Build the solution
+1. Open `CefGlue/Xilium.CefGlue.slnx` in Visual Studio or your preferred IDE
+2. Build the solution
 
 ### Running the Demo Applications
 
@@ -103,35 +100,40 @@ dotnet run -c Release
 
 ## Building CEF Redistribution Packages
 
-If you need to build the Linux or macOS CEF redistribution NuGet packages locally:
+All four runtime packages are built from the single `runtime-packages/runtime-packages.csproj` project using `dotnet pack`. The `PrepareRedist` MSBuild target automatically invokes the appropriate download/staging script before the nuspec is assembled, so no manual script invocation is needed.
 
-### Linux
+This will:
+1. Download CEF binaries from Spotify's CDN (~375 MB per architecture)
+2. Extracts the redistributable parts
+3. Create NuGet packages in the `LocalPackages/` folder
 
 ```bash
-cd cef.redist.linux/cef.redist.linux
-
-# For x64
-./make_cefredist.sh linux64
-nuget.exe pack cef.redist.linux.nuspec -P version=144.0.13 -P id=linux64
-
-# For ARM64
-./make_cefredist.sh linuxarm64
-nuget.exe pack cef.redist.linux.nuspec -P version=144.0.13 -P id=linuxarm64
+cd runtime-packages
 ```
 
 ### macOS
 
 ```bash
-cd cef.redist.osx/cef.redist.osx
+# ARM64
+dotnet pack runtime-packages.csproj --runtime osx-arm64
 
-# For x64
-./make_cefredist.sh osx64
-nuget.exe pack cef.redist.osx.nuspec -P version=144.0.13 -P id=osx64
-
-# For ARM64
-./make_cefredist.sh osx.arm64
-nuget.exe pack cef.redist.osx.nuspec -P version=144.0.13 -P id=osx.arm64
+# x64
+dotnet pack runtime-packages.csproj --runtime osx-x64
 ```
+
+### Linux
+
+```bash
+# x64
+dotnet pack runtime-packages.csproj --runtime linux-x64
+
+# ARM64
+dotnet pack runtime-packages.csproj --runtime linux-arm64
+```
+
+On **Windows** the `PrepareRedist` target calls `make_cefredist.ps1`, which delegates to the appropriate shell script via WSL. On **Linux/macOS** it calls the shell script directly.
+
+Packed `.nupkg` files are written to `LocalPackages/`, which is already configured as a local NuGet feed for the solution.
 
 ## Linux ARM64 Notes
 
@@ -149,27 +151,6 @@ There are known issues with dynamic loading of CEF on ARM64 Linux due to TLS (Th
    ```
 
 See [CefGlue/LINUX.md](CefGlue/LINUX.md) for more details.
-
-## Building Local Packages (Windows with WSL)
-
-A PowerShell script is provided to build the CEF redistribution packages locally using WSL:
-
-```powershell
-# Run the build script
-.\build-local-packages.ps1
-```
-
-The script will:
-1. Download CEF binaries from Spotify's CDN (~375MB per architecture)
-2. Strip debug symbols from the binaries
-3. Create NuGet packages in the `LocalPackages` folder
-
-The solution is configured to use `LocalPackages` as a NuGet source for `cef.redist.*` packages.
-
-**Requirements:**
-- WSL with Ubuntu or similar Linux distribution
-- `curl`, `tar`, and `strip` (binutils) installed in WSL
-- `nuget.exe` (included in repo or in PATH)
 
 ## Related Repositories
 

@@ -1,7 +1,7 @@
 {
-    "cef_version": "145.0.26",
-    "cef_build_version": "145.0.26+g6ed7554+chromium-145.0.7632.110",
-    "chromium_version": "145.0.7632.110",
-    "cefglue_version": "145.7632.110",
-    "cef_git_hash": "g6ed7554"
+  "cef_version": "146.0.10",
+  "cef_build_version": "146.0.10+g8219561+chromium-146.0.7680.179",
+  "chromium_version": "146.0.7680.179",
+  "cefglue_version": "146.7680.179",
+  "cef_git_hash": "g8219561"
 }

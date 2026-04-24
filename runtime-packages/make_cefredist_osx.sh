@@ -1,3 +1,4 @@
+#!/usr/bin/env bash
 # Read version from central config if $2 is not set
 if [ -z "$2" ]; then
     SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
@@ -37,7 +38,7 @@ CEFBINARIES="${TMP}/cef_binaries-${CEF_VERSION}"
 
 if [ ! -f "$CEFZIP" ]; then
     echo "Downloading CEF binaries v${CEF_VERSION}-${ARCH}"
-    curl -o "$CEFZIP" "https://cef-builds.spotifycdn.com/cef_binary_${CEF_BUILD_VERSION//+/%2B}_${ARCH}_client.tar.bz2"
+    curl -4 -o "$CEFZIP" "https://cef-builds.spotifycdn.com/cef_binary_${CEF_BUILD_VERSION//+/%2B}_${ARCH}_client.tar.bz2"
 else
     echo "CEF binaries v${CEF_VERSION}-${ARCH} already downloaded"
 fi

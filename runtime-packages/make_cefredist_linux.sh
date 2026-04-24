@@ -1,3 +1,4 @@
+#!/usr/bin/env bash
 # Read version from central config if $2 is not set
 if [ -z "$2" ]; then
     SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"

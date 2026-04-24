@@ -6,7 +6,7 @@ on:
             cefbuildversion:
                 description: "CEF build version"
                 required: true
-                default: "145.0.26+g6ed7554+chromium-145.0.7632.110"
+                default: "146.0.10+g8219561+chromium-146.0.7680.179"
             packages:
                 description: "Packages to build"
                 required: true

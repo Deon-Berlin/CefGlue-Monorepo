@@ -180,6 +180,10 @@ c2cs_enumtypes = {
     'cef_color_variant_t': 'CefColorVariant',
     'cef_runtime_style_t': 'CefRuntimeStyle',
     'cef_task_type_t': 'CefTaskType',
+    # 146
+    'cef_component_update_error_t': 'CefComponentUpdateError',
+    'cef_component_update_priority_t': 'CefComponentUpdatePriority',
+    'cef_component_state_t': 'CefComponentState',
     'cef_color_model_t': 'CefColorModel',
     'cef_duplex_mode_t': 'CefDuplexMode',
     'cef_cursor_type_t': 'CefCursorType',
